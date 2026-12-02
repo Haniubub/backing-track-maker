@@ -1,0 +1,63 @@
+name: heavy_metal
+bpm_range: [120, 180]
+
+# Quellen: online.berklee.edu "Metal Guitar" (Gallop-Riffs, Twin-Lead,
+# Aeolian/Harmonic Minor)
+
+# Stimmung: E Standard
+root_range: [40, 52]
+note_range: [40, 59]
+bass_range: [28, 43]
+bass_follow: exact
+bass_velocity_scale: 0.9
+
+# Rhythmik: Iron-Maiden-artiger Gallop, Achtel
+cells_on_kick:
+  gallop: 45
+  downpm: 35
+  updown: 20
+cells_off_kick:
+  downpm: 45
+  gallop: 30
+  sustain: 15
+  rest: 10
+cells_on_snare:
+  gallop: 40
+  downpm: 35
+  updown: 25
+
+note_len_ratio: 0.6
+
+# Harmonie: i - VI - III - VII (äolisch, episch)
+progression: [0, 5, 2, 6]
+chord_boost: 3.0
+pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 118, up: 86}
+velocity_jitter: 6
+timing_jitter_ticks: 2
+
+stay_weight: 55
+step_weight: 25
+leap_weight: 6
+root_on_downbeat: true
+vocabulary_size: 5
+
+powerchord_prob: 0.55
+octave_prob: 0.05
+motif_bars: 2
+variation_prob: 0.3
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, guitar],       groove: own_metal_8, progression: [0]}
+  - {name: verse,  bars: 48, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 5, 2, 6]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0, 5, 2, 6]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_metal_8, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+

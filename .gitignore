@@ -1,0 +1,9 @@
+build/
+out/
+out_baseline/
+*.wav
+.DS_Store
+templates/Backups/
+.aider*
+__pycache__/
+*.pyc

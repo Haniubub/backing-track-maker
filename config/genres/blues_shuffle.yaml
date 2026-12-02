@@ -1,0 +1,60 @@
+name: blues_shuffle
+bpm_range: [90, 140]
+
+# Quellen: Berklee PULSE "G Aeolian Groove" (pulse.berklee.edu),
+# guitarmusictheory.com (Minor-Pentatonik über Blues/Seventh)
+
+# Stimmung: E Standard
+root_range: [40, 55]
+note_range: [40, 62]
+bass_range: [28, 43]
+bass_follow: beat
+bass_velocity_scale: 0.8
+
+# Rhythmik: Swing-Achtel (Triolen-Feel)
+cells_on_kick:
+  triplet: 60
+  downpm: 25
+  sustain: 15
+cells_off_kick:
+  triplet: 50
+  sustain: 30
+  downpm: 20
+cells_on_snare:
+  triplet: 55
+  downpm: 25
+  sustain: 20
+
+note_len_ratio: 0.8
+
+# Harmonie: 12-Takt-Blues (I-I-I-I-IV-IV-I-I-V-IV-I-V)
+progression: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4]
+# Blues-Harmonie = Dominantseptimen auf allen Hauptstufen (I7-IV7-V7).
+# Stufenbasiert: gilt in jedem Modus/Tonart, die konkreten Töne kommen aus der Skala.
+chord_qualities: {0: dom7, 3: dom7, 4: dom7}
+chord_boost: 2.5
+pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 108, up: 78}
+velocity_jitter: 8
+timing_jitter_ticks: 4
+
+stay_weight: 55
+step_weight: 25
+leap_weight: 8
+root_on_downbeat: true
+vocabulary_size: 5
+
+powerchord_prob: 0.45
+octave_prob: 0.0
+motif_bars: 2
+variation_prob: 0.35
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass],              groove: own_ride, progression: [0]}
+  - {name: verse,  bars: 48, instruments: [drums, bass, keys, guitar], groove: own_pop, progression: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4]}
+  - {name: chorus, bars: 36, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],            groove: own_ride, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass],              groove: own_ride, progression: [0]}
+template: crunch

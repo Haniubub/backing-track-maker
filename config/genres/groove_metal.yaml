@@ -1,0 +1,59 @@
+name: groove_metal
+bpm_range: [90, 130]
+
+# Tonhöhenbereiche (MIDI-Noten), Drop D
+root_range: [38, 52]
+note_range: [38, 59]
+bass_range: [26, 43]
+bass_follow: exact
+bass_velocity_scale: 0.9
+
+# Rhythmik: Bounce auf der Achtel, downpm-betont
+cells_on_kick:
+  downpm: 50
+  gallop: 25
+  updown: 15
+  revgallop: 10
+cells_off_kick:
+  downpm: 55
+  sustain: 20
+  rest: 25
+cells_on_snare:
+  downpm: 65
+  sustain: 20
+  gallop: 15
+
+note_len_ratio: 0.6
+
+# Harmonie: I - bII mit mehr Bewegung im Vokabular
+progression: [0, 1, 0, 1]
+chord_boost: 3.0
+pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 115, up: 80}
+velocity_jitter: 8
+timing_jitter_ticks: 3
+
+stay_weight: 60
+step_weight: 20
+leap_weight: 5
+root_on_downbeat: true
+vocabulary_size: 4
+powerchord_prob: 0.5
+octave_prob: 0.05
+motif_bars: 2
+variation_prob: 0.3
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, keys],         groove: own_ride, progression: [0]}
+  - {name: verse,  bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 1, 0, 1]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0, 1, 0, 1]}
+  - {name: break,  bars: 8,  instruments: [drums, bass, guitar],       groove: own_metal_8, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+

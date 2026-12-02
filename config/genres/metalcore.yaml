@@ -1,0 +1,64 @@
+name: metalcore
+bpm_range: [120, 180]
+
+# Quellen: ultimate-guitar.com "Writing Good Metalcore Riffs" (die Metalcore-
+# Skala = Harmonic Minor, Breakdowns), online.berklee.edu "Metal Guitar"
+
+# Stimmung: Drop C
+root_range: [36, 48]   # C2 bis C3
+note_range: [36, 55]
+bass_range: [24, 40]
+bass_follow: exact
+bass_velocity_scale: 0.9
+
+# Rhythmik: Gallop + Breakdown (Sustain auf tiefer Root)
+cells_on_kick:
+  gallop: 40
+  downpm: 30
+  sustain: 20
+  updown: 10
+cells_off_kick:
+  downpm: 40
+  sustain: 30
+  gallop: 20
+  rest: 10
+cells_on_snare:
+  downpm: 40
+  gallop: 30
+  sustain: 30
+
+note_len_ratio: 0.5
+
+# Harmonie: chromatische bII-Spannung (phrygisch)
+progression: [0, 1, 0, 1]
+chord_boost: 3.0
+pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 120, up: 85}
+velocity_jitter: 6
+timing_jitter_ticks: 2
+
+stay_weight: 60
+step_weight: 20
+leap_weight: 5
+root_on_downbeat: true
+vocabulary_size: 4
+
+powerchord_prob: 0.6
+octave_prob: 0.05
+motif_bars: 2
+variation_prob: 0.3
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, guitar],       groove: own_metal_8, progression: [0]}
+  - {name: verse,  bars: 48, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0, 1, 0, 1]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_double, progression: [0, 1, 0, 1]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_doom, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_metal_8, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+

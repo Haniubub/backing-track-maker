@@ -1,0 +1,55 @@
+name: pop_rock
+bpm_range: [100, 130]
+
+# Quellen: wikipedia.org "I-V-vi-IV progression" (die "Pop-Progression")
+
+# Stimmung: E Standard
+root_range: [40, 55]   # E2 bis G3
+note_range: [40, 62]   # E2 bis D4
+bass_range: [28, 43]
+bass_follow: beat
+bass_velocity_scale: 0.85
+
+# Rhythmik: gerade Achtel, eingängig
+cells_on_kick:
+  downpm: 60
+  sustain: 25
+  updown: 15
+cells_off_kick:
+  downpm: 50
+  sustain: 30
+  rest: 20
+cells_on_snare:
+  downpm: 65
+  sustain: 20
+  updown: 15
+
+note_len_ratio: 0.85
+
+# Harmonie: I - V - vi - IV (Dur)
+progression: [0, 4, 5, 3]
+chord_boost: 3.0
+pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 108, up: 82}
+velocity_jitter: 6
+timing_jitter_ticks: 3
+
+stay_weight: 55
+step_weight: 25
+leap_weight: 7
+root_on_downbeat: true
+vocabulary_size: 5
+
+powerchord_prob: 0.45
+octave_prob: 0.0
+motif_bars: 2
+variation_prob: 0.3
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, keys],         groove: own_pop, progression: [0]}
+  - {name: verse,  bars: 40, instruments: [drums, bass, keys, guitar], groove: own_pop, progression: [0, 4, 5, 3]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 4, 5, 3]}
+  - {name: break,  bars: 8,  instruments: [drums, keys, guitar],       groove: own_pop, progression: [0, 3]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass],               groove: own_pop, progression: [0]}

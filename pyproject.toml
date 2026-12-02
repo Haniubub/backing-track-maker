@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backingtrackmaker"
+version = "0.2.0"
+description = "Config-driven backing track engine: MIDI composition, REAPER render, -14 LUFS mastering. No AI libraries."
+requires-python = ">=3.10"
+dependencies = [
+    "mido>=1.3",
+    "PyYAML>=6.0",
+]
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+markers = [
+    "smoke: Render-Smoke-Test, der REAPER aufruft (nur im User-Terminal ausführen)",
+]

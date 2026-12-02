@@ -1,0 +1,74 @@
+name: funk
+bpm_range: [90, 120]
+
+# Quellen: Berklee "Funk/Rock and R&B Guitar" (courses.com/berklee-college-of-music),
+# truefire.com "50 Funk Guitar Licks" (16tel-Synkopen, Dorian)
+
+# Stimmung: E Standard
+root_range: [40, 55]
+note_range: [40, 62]
+bass_range: [28, 43]
+bass_follow: beat
+bass_velocity_scale: 0.8
+
+# Rhythmik: 16tel-Synkopen ("chicken pick"), Groove auf der Tonika
+cells_on_kick:
+  updown: 50
+  downpm: 30
+  skank: 20
+cells_off_kick:
+  updown: 45
+  downpm: 30
+  rest: 25
+cells_on_snare:
+  downpm: 50
+  updown: 30
+  skank: 20
+
+note_len_ratio: 0.5         # perkussiv, abgedämpft
+
+# Harmonie: statisch auf der Tonika (Funk-Groove)
+progression: [0]
+# Keys-Comping: POOL aus synkopierten Stabs (Funk/Rhodes-Stil) statt
+# Viertel-Arpeggio. beat = Schlagposition (1.5 = "2 und"), dur = Dauer in
+# Schlägen (kurz = Stab), tone = Akkordton (0=Grundton, 1=Terz, 2=Quinte).
+# Der Seed wählt pro Takt eine Figur -> die Keys variieren mit jedem Track
+# und im Song (echtes Comping).
+keys_patterns:
+  - - {beat: 0.0, dur: 0.5, tone: 0}   # Grundton auf 1
+    - {beat: 1.5, dur: 0.5, tone: 1}   # Terz auf "2 und"
+    - {beat: 3.0, dur: 0.5, tone: 2}   # Quinte auf 3
+    - {beat: 3.5, dur: 0.5, tone: 1}   # Terz auf "4 und"
+  - - {beat: 0.0, dur: 0.5, tone: 0}   # Grundton auf 1
+    - {beat: 2.5, dur: 0.5, tone: 2}   # Quinte auf "3 und"
+    - {beat: 3.5, dur: 0.5, tone: 1}   # Terz auf "4 und"
+  - - {beat: 0.5, dur: 0.5, tone: 2}   # Quinte auf "1 und"
+    - {beat: 2.0, dur: 0.5, tone: 0}   # Grundton auf 3
+    - {beat: 3.0, dur: 0.5, tone: 1}   # Terz auf "4"
+    - {beat: 3.5, dur: 0.25, tone: 2}  # kleiner Quinte-Stab
+chord_boost: 2.0
+pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.85, 1.0, 0.85]
+
+velocity: {down: 95, up: 68}   # Gitarre leiser – Piano/Synth tragen (Hör-Feedback)
+velocity_jitter: 6
+timing_jitter_ticks: 3
+
+stay_weight: 60
+step_weight: 25
+leap_weight: 7
+root_on_downbeat: true
+vocabulary_size: 4
+
+powerchord_prob: 0.3
+octave_prob: 0.0
+motif_bars: 2
+variation_prob: 0.3
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass],              groove: own_funk, progression: [0]}
+  - {name: verse,  bars: 40, instruments: [drums, bass, keys, guitar], groove: own_funk, progression: [0]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],            groove: own_funk, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass],              groove: own_funk, progression: [0]}
+template: funk

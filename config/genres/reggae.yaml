@@ -1,0 +1,56 @@
+name: reggae
+bpm_range: [70, 110]
+
+# Quellen: mdwiki.org "Skank (guitar)", blog.rastatoday.com "Reggae Skank
+# Rhythm" (Offbeat-Akkorde auf 2 und 4)
+
+# Stimmung: E Standard
+root_range: [43, 57]
+note_range: [43, 62]
+bass_range: [31, 47]
+bass_follow: beat
+bass_velocity_scale: 0.75
+
+# Rhythmik: Offbeat-Skank (die neue "skank"-Zelle)
+cells_on_kick:
+  skank: 60
+  downpm: 25
+  sustain: 15
+cells_off_kick:
+  skank: 55
+  sustain: 30
+  rest: 15
+cells_on_snare:
+  skank: 50
+  downpm: 30
+  sustain: 20
+
+note_len_ratio: 0.5         # kurzer, perkussiver Anschlag
+
+# Harmonie: I - V - vi - IV (Dur, entspannt)
+progression: [0, 4, 5, 3]
+chord_boost: 2.5
+pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.85, 1.0, 0.85]
+
+velocity: {down: 102, up: 74}
+velocity_jitter: 5
+timing_jitter_ticks: 3
+
+stay_weight: 60
+step_weight: 25
+leap_weight: 6
+root_on_downbeat: true
+vocabulary_size: 4
+
+powerchord_prob: 0.25
+octave_prob: 0.0
+motif_bars: 2
+variation_prob: 0.25
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass],              groove: own_funk, progression: [0]}
+  - {name: verse,  bars: 40, instruments: [drums, bass, keys, guitar], groove: own_funk, progression: [0, 4, 5, 3]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 4, 5, 3]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],            groove: own_funk, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass],              groove: own_funk, progression: [0]}

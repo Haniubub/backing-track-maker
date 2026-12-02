@@ -1,0 +1,51 @@
+name: punk
+bpm_range: [160, 220]
+
+# Tonhöhenbereiche (in MIDI-Noten)
+# Stimmung: E Standard (E2, 82 Hz)
+root_range: [40, 55]   # wo die Melodie liegt (E2 bis G3)
+note_range: [40, 62]   # wo alle Töne liegen dürfen (E2 bis D4)
+bass_range: [28, 43]
+bass_follow: exact
+bass_velocity_scale: 0.9
+
+cells_on_kick:
+  downpm: 100
+cells_off_kick:
+  downpm: 100
+
+note_len_ratio: 0.9
+
+# Harmonie: tonikal (Punk lebt vom statischen Riff)
+progression: [0]
+chord_boost: 4.0
+pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+
+velocity: {down: 120, up: 100}
+velocity_jitter: 4
+timing_jitter_ticks: 2
+
+stay_weight: 80
+step_weight: 30
+leap_weight: 5
+root_on_downbeat: true
+vocabulary_size: 3
+
+powerchord_prob: 0.8
+octave_prob: 0.0
+
+motif_bars: 2
+variation_prob: 0.2
+
+# Songform
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, guitar],      groove: own_punk, progression: [0]}
+  - {name: verse,  bars: 80, instruments: [drums, bass, keys, guitar], groove: own_punk, progression: [0]}
+  - {name: chorus, bars: 64, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],              groove: own_ride, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+

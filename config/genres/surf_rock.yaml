@@ -1,0 +1,62 @@
+name: surf_rock
+bpm_range: [140, 180]
+
+# Quellen: berklee.edu "Long Live the King of Surf Rock" (Dick Dale, Tremolo-
+# Achtel, Mixolydian)
+
+# Stimmung: E Standard
+root_range: [40, 52]
+note_range: [40, 59]
+bass_range: [28, 43]
+bass_follow: exact
+bass_velocity_scale: 0.85
+
+# Rhythmik: treibende Tremolo-Achtel
+cells_on_kick:
+  downpm: 60
+  updown: 25
+  sustain: 15
+cells_off_kick:
+  downpm: 55
+  updown: 30
+  rest: 15
+cells_on_snare:
+  downpm: 60
+  updown: 25
+  sustain: 15
+
+note_len_ratio: 0.55
+
+# Harmonie: I - IV (Surf-Klassiker)
+progression: [0, 3, 0, 3]
+chord_boost: 3.0
+pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 112, up: 84}
+velocity_jitter: 5
+timing_jitter_ticks: 2
+
+stay_weight: 60
+step_weight: 25
+leap_weight: 6
+root_on_downbeat: true
+vocabulary_size: 5
+
+powerchord_prob: 0.4
+octave_prob: 0.0
+motif_bars: 2
+variation_prob: 0.25
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, guitar],            groove: own_metal_8, progression: [0]}
+  - {name: verse,  bars: 40, instruments: [drums, bass, guitar],       groove: own_metal_8, progression: [0, 3, 0, 3]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0, 3, 0, 3]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],            groove: own_metal_8, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],              groove: own_metal_8, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+template: crunch

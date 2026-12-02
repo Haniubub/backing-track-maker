@@ -1,0 +1,77 @@
+name: metal_mid
+bpm_range: [110, 160]
+
+# Tonhöhenbereiche (in MIDI-Noten)
+# Stimmung: E Standard (E2, 82 Hz)
+root_range: [40, 52]   # wo die Melodie liegt (E2 bis E3)
+note_range: [40, 59]   # wo alle Töne liegen dürfen (E2 bis B3)
+bass_range: [28, 45]
+bass_follow: exact
+bass_velocity_scale: 0.9
+
+# Rhythmus: Zellengewichte, getrennt nach Schlägen mit und ohne Kickdrum
+cells_on_kick:
+  gallop: 30
+  updown: 25
+  downpm: 35
+  revgallop: 10
+cells_off_kick:
+  downpm: 50
+  rest: 50
+  sustain: 15
+  revgallop: 10
+cells_on_snare:
+  downpm: 60
+  sustain: 25
+  gallop: 15
+
+note_len_ratio: 0.7         # längere Noten, weniger Stakkato
+
+# Harmonie: I - bII - I - bII (Taktwechsel), phrygisch-dominante Bewegung
+progression: [0, 1, 0, 1]
+chord_boost: 3.0
+pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+
+# Drum-Fills: alle 8 Takte den letzten Takt (Beat 2-3) als Tom-Roll
+fill_every: 8
+fill_at_section_end: true
+
+velocity: {down: 118, up: 78}
+velocity_jitter: 10          # +/- pro Note, seed-gesteuert
+timing_jitter_ticks: 4      # +/- pro Note
+beat_velocity: [1.0, 0.9, 1.0, 0.9]   # Schlag 1 und 3 betont
+
+# Tonhöhen
+stay_weight: 60            # auf demselben Ton bleiben
+step_weight: 20             # Nachbarstufe der Skala
+leap_weight: 5              # alles Weitere
+root_on_downbeat: true      # erste Note jedes Takts ist der Grundton
+vocabulary_size: 3          # weniger verschiedene Tonhöhen
+
+# Voicing
+powerchord_prob: 0.3        # weniger Powerchords
+octave_prob: 0.05
+
+# Form
+motif_bars: 2               # Länge des Motivs
+variation_prob: 0.3         # Wahrscheinlichkeit, dass der letzte Takt variiert
+
+# Songform: Abschnitte mit eigener Länge, Besetzung, Groove und Progression
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, keys],        groove: own_ride, progression: [0]}
+  - {name: verse,  bars: 48, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 1, 0, 1]}
+  - {name: chorus, bars: 44, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0, 1, 0, 1]}
+  - {name: break,  bars: 8,  instruments: [drums, bass, guitar],      groove: own_metal_8, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],              groove: own_ride, progression: [0]}
+
+# Schluss/Ausklang: im Outro spielt die Gitarre mit; die letzten
+# ring_out_bars Takte halten alle Spuren den Schluss-Ton (Gitarre Powerchord,
+# Bass Grundton, Keys Tonika-Akkord, Drums nur Crash) – innerhalb der
+# Taktgrenzen fertig, kein REAPER-Render-Tail noetig.
+ring_out_bars: 3
+# Dichter Anlauf: 8 Takte vor dem Ring-Out werden ausgeduennn – LOG-Kurve
+# (perzeptuell gleichmaessig), Velocity log auf 0.6, weniger Powerchords.
+# Alternative zum Ausprobieren: outro_taper_bars: 0 + outro_fill_bars: 2
+# (doppelt langer Fill = Betonung statt Ruecknahme).
+outro_taper_bars: 8
+

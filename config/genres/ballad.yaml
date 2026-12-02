@@ -1,0 +1,51 @@
+name: ballad
+bpm_range: [60, 90]
+
+# Tonhöhenbereiche (MIDI-Noten), E Standard
+root_range: [43, 57]
+note_range: [43, 62]
+bass_range: [31, 47]
+bass_follow: beat
+bass_velocity_scale: 0.8
+
+# Rhythmik: getragen, Sustain
+cells_on_kick:
+  sustain: 80
+  downpm: 20
+cells_off_kick:
+  sustain: 70
+  rest: 20
+  downpm: 10
+cells_on_snare:
+  sustain: 70
+  downpm: 30
+
+note_len_ratio: 1.0
+
+# Harmonie: i - VI - iv - i (äolisch, moll)
+progression: [0, 5, 3, 0]
+chord_boost: 2.0
+pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 100, up: 70}
+velocity_jitter: 3
+timing_jitter_ticks: 0
+
+stay_weight: 100
+step_weight: 15
+leap_weight: 4
+root_on_downbeat: true
+vocabulary_size: 4
+powerchord_prob: 0.3
+octave_prob: 0.1
+motif_bars: 4
+variation_prob: 0.2
+
+arrangement:
+  - {name: intro,  bars: 8,  instruments: [drums, keys],              groove: own_ballad, progression: [0]}
+  - {name: verse,  bars: 32, instruments: [drums, bass, keys, guitar], groove: own_ballad, progression: [0, 5, 3, 0]}
+  - {name: chorus, bars: 32, instruments: [drums, bass, keys, guitar], groove: own_ride, progression: [0, 5, 3, 0]}
+  - {name: break,  bars: 8,  instruments: [drums, keys],              groove: own_ballad, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, keys],              groove: own_ballad, progression: [0]}
+template: acoustic

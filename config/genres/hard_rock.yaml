@@ -1,0 +1,63 @@
+name: hard_rock
+bpm_range: [120, 160]
+
+# Quellen: online.berklee.edu "Metal Guitar" (Achtel-Riffs, Powerchords),
+# guitarmasterclass.net "Forming Heavy Metal Riffs" (Aeolian/Mixolydian)
+
+# Stimmung: E Standard
+root_range: [40, 52]
+note_range: [40, 59]
+bass_range: [28, 43]
+bass_follow: exact
+bass_velocity_scale: 0.9
+
+# Rhythmik: treibende Achtel, AC/DC-artiger Gallop
+cells_on_kick:
+  downpm: 50
+  gallop: 30
+  updown: 20
+cells_off_kick:
+  downpm: 55
+  gallop: 20
+  sustain: 15
+  rest: 10
+cells_on_snare:
+  downpm: 55
+  gallop: 25
+  updown: 20
+
+note_len_ratio: 0.6
+
+# Harmonie: I - IV - I - V (Rock-Klassiker)
+progression: [0, 3, 0, 4]
+chord_boost: 3.0
+pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 118, up: 85}
+velocity_jitter: 6
+timing_jitter_ticks: 3
+
+stay_weight: 55
+step_weight: 25
+leap_weight: 6
+root_on_downbeat: true
+vocabulary_size: 5
+
+powerchord_prob: 0.6
+octave_prob: 0.05
+motif_bars: 2
+variation_prob: 0.3
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, guitar],       groove: own_ride, progression: [0]}
+  - {name: verse,  bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 3, 0, 4]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0, 3, 0, 4]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_metal_8, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+

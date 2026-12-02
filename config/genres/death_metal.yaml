@@ -1,0 +1,64 @@
+name: death_metal
+bpm_range: [100, 220]
+
+# Quellen: fretjam.com "How to Play Death Metal Guitar" (Phrygian Dominant,
+# chromatische Riffs, starkes Palm-Muting, Downpicking); Stimmung D/Drop C
+
+# Stimmung: D Standard / Drop C
+root_range: [38, 50]   # D2 bis D3
+note_range: [38, 57]   # D2 bis A3
+bass_range: [26, 43]
+bass_follow: exact
+bass_velocity_scale: 0.9
+
+# Rhythmik: dichte 16tel-Riffs, Palm-Mute, Gallop als Akzent
+cells_on_kick:
+  downpm: 40
+  updown: 35
+  gallop: 15
+  revgallop: 10
+cells_off_kick:
+  downpm: 45
+  updown: 30
+  gallop: 15
+  rest: 10
+cells_on_snare:
+  downpm: 50
+  updown: 30
+  gallop: 20
+
+note_len_ratio: 0.4         # starkes Palm-Mute (Stakkato)
+
+# Harmonie: phrygisch dominant + chromatische Spannung (bII)
+progression: [0, 1, 0, 1]
+chord_boost: 3.0
+pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.9, 1.0, 0.9]
+
+velocity: {down: 120, up: 85}
+velocity_jitter: 6
+timing_jitter_ticks: 2
+
+stay_weight: 60
+step_weight: 20
+leap_weight: 6
+root_on_downbeat: true
+vocabulary_size: 4
+
+powerchord_prob: 0.5
+octave_prob: 0.05
+motif_bars: 2
+variation_prob: 0.3
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, guitar],       groove: own_double, progression: [0]}
+  - {name: verse,  bars: 64, instruments: [drums, bass, keys, guitar], groove: own_metal_16, progression: [0, 1, 0, 1]}
+  - {name: chorus, bars: 48, instruments: [drums, bass, keys, guitar], groove: own_double, progression: [0, 1, 0, 1]}
+  - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_metal_16, progression: [0]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_double, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+

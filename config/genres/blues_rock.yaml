@@ -1,0 +1,56 @@
+name: blues_rock
+bpm_range: [100, 140]
+
+# Tonhöhenbereiche (MIDI-Noten), E Standard
+root_range: [43, 57]
+note_range: [43, 64]
+bass_range: [31, 48]
+bass_follow: beat
+bass_velocity_scale: 0.85
+
+# Rhythmik: lässig, weniger dicht
+cells_on_kick:
+  downpm: 60
+  sustain: 40
+cells_off_kick:
+  sustain: 45
+  downpm: 30
+  rest: 25
+cells_on_snare:
+  downpm: 70
+  sustain: 30
+
+note_len_ratio: 0.9
+
+# Harmonie: I - IV - I - V (Mixolydisch)
+progression: [0, 3, 0, 4]
+chord_boost: 2.5
+pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+beat_velocity: [1.0, 0.85, 1.0, 0.85]
+
+velocity: {down: 112, up: 84}
+velocity_jitter: 8
+timing_jitter_ticks: 4
+
+stay_weight: 55
+step_weight: 25
+leap_weight: 8
+root_on_downbeat: true
+vocabulary_size: 5
+powerchord_prob: 0.4
+octave_prob: 0.0
+motif_bars: 2
+variation_prob: 0.35
+
+arrangement:
+  - {name: intro,  bars: 4,  instruments: [drums, bass, keys],         groove: own_ride, progression: [0]}
+  - {name: verse,  bars: 40, instruments: [drums, bass, keys, guitar], groove: own_ride, progression: [0, 3, 0, 4]}
+  - {name: chorus, bars: 40, instruments: [drums, bass, keys, guitar], groove: own_metal_8, progression: [0, 3, 0, 4]}
+  - {name: break,  bars: 8,  instruments: [drums, keys, guitar],       groove: own_ride, progression: [0, 4]}
+  - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
+
+# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
+# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+ring_out_bars: 3
+outro_taper_bars: 8
+template: crunch

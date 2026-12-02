@@ -1,0 +1,63 @@
+phrygian_dominant:
+  intervals: [0, 1, 4, 5, 7, 8, 10]
+  characteristic: [1, 4]
+  boost: 3.0
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [1]        # b2 -> 1
+harmonic_minor:
+  intervals: [0, 2, 3, 5, 7, 8, 11]
+  characteristic: [11]
+  boost: 3.0
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [6]        # Leitton -> 1
+lydian_dominant:
+  intervals: [0, 2, 4, 6, 7, 9, 10]
+  characteristic: [6, 10]
+  boost: 3.0
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [6]        # b7 -> 1
+hungarian_minor:
+  intervals: [0, 2, 3, 6, 7, 8, 11]
+  characteristic: [6, 11]
+  boost: 3.0
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [6]        # Leitton -> 1
+dorian:
+  intervals: [0, 2, 3, 5, 7, 9, 10]
+  characteristic: [9]
+  boost: 2.5
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [6]        # b7 -> 1
+aeolian:
+  intervals: [0, 2, 3, 5, 7, 8, 10]
+  characteristic: [8]
+  boost: 2.0
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [6]        # b7 -> 1
+phrygian:
+  intervals: [0, 1, 3, 5, 7, 8, 10]
+  characteristic: [1]
+  boost: 3.0
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [1]        # b2 -> 1
+mixolydian:
+  intervals: [0, 2, 4, 5, 7, 9, 10]
+  characteristic: [10]
+  boost: 2.5
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [6]        # b7 -> 1
+ionian:
+  intervals: [0, 2, 4, 5, 7, 9, 11]
+  characteristic: [11]        # großer Leitton (maj7)
+  boost: 2.5
+  stay_on_characteristic: 0.25
+  return_to_root: 2.0
+  cadence_degrees: [6]        # Leitton -> 1

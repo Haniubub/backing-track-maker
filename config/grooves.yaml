@@ -1,0 +1,65 @@
+# Eigene Drum-Grooves (1 Takt, 4/4) – generiert mit src/groove_builder.py
+# Regenerieren: python -m src.groove_builder
+own_metal_8:
+  name: Metal 8th Hi-Hat
+  tempo_range: [80, 180]
+  kick: [0, 2.5]
+  snare: [1, 3]
+  hihat: {step: 0.5, velocity: 95, accent: {at: [0, 1, 2, 3], velocity: 110}}
+  crash: [0]
+own_metal_16:
+  name: Metal 16th Hi-Hat
+  tempo_range: [80, 160]
+  kick: [0, 2.5]
+  snare: [1, 3]
+  hihat: {step: 0.25, velocity: 90, accent: {at: [0, 1, 2, 3], velocity: 105}}
+  crash: [0]
+own_ride:
+  name: Rock Ride 8th
+  tempo_range: [80, 170]
+  kick: [0, 2.5]
+  snare: [1, 3]
+  ride: {step: 0.5, velocity: 90, accent: {at: [0, 2], velocity: 100}}
+  crash: [0]
+own_punk:
+  name: Punk 8th Hi-Hat
+  tempo_range: [140, 240]
+  kick: [0, 1.5, 2, 3.5]
+  snare: [1, 3]
+  hihat: {step: 0.5, velocity: 105, accent: {at: [0, 1, 2, 3], velocity: 120}}
+  crash: [0]
+own_doom:
+  name: Doom Halftime
+  tempo_range: [40, 80]
+  kick: [0]
+  snare: [2]
+  hihat: {step: 1.0, velocity: 85, accent: {at: [0], velocity: 95}}
+  crash: [0]
+own_ballad:
+  name: Slow Ballad Halftime Ride
+  tempo_range: [55, 90]
+  kick: [0]
+  snare: [2]
+  ride: {step: 1.0, velocity: 85, accent: {at: [0], velocity: 95}}
+  crash: [0]
+own_double:
+  name: Metal Double Bass 16th
+  tempo_range: [140, 240]
+  kick: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]
+  snare: [1, 3]
+  hihat: {step: 0.5, velocity: 95, accent: {at: [0, 1, 2, 3], velocity: 110}}
+  crash: [0]
+own_pop:
+  name: Pop 8th Backbeat
+  tempo_range: [80, 140]
+  kick: [0, 2]
+  snare: [1, 3]
+  hihat: {step: 0.5, velocity: 80, accent: {at: [0, 2], velocity: 90}}
+  crash: [0]
+own_funk:
+  name: Funk Syncopation
+  tempo_range: [90, 130]
+  kick: [0, 0.75, 2, 2.75]
+  snare: [1, 3]
+  hihat: {step: 0.25, velocity: 75, accent: {at: [0, 0.5, 2, 2.5], velocity: 85}}
+  crash: [0]

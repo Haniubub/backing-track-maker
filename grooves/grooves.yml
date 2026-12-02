@@ -1,0 +1,70 @@
+# Groove-Metadaten
+# Alle Grooves sind 1 Takt lang, 4/4. Wiederholung macht midi_out.py.
+
+# --- Eigene, lizenzfreie Grooves (generiert mit src/groove_builder.py) ---
+own_metal_8.mid:
+  style: "Metal 8th Hi-Hat"
+  bpm_range: [80, 180]
+  feel: straight
+  cymbal: hihat_closed
+  density: mid
+  intensity: mid
+  bars: 1
+  notes: [36, 38, 42, 49]
+  use_for: [verse, main]
+
+own_metal_16.mid:
+  style: "Metal 16th Hi-Hat"
+  bpm_range: [80, 160]
+  feel: straight
+  cymbal: hihat_closed
+  density: high
+  intensity: high
+  bars: 1
+  notes: [36, 38, 42, 49]
+  use_for: [chorus, build]
+
+own_ride.mid:
+  style: "Rock Ride 8th"
+  bpm_range: [80, 170]
+  feel: straight
+  cymbal: ride
+  density: mid
+  intensity: low
+  bars: 1
+  notes: [36, 38, 49, 51]
+  use_for: [intro, calm]
+
+own_punk.mid:
+  style: "Punk 8th Hi-Hat"
+  bpm_range: [140, 240]
+  feel: straight
+  cymbal: hihat_closed
+  density: mid
+  intensity: high
+  bars: 1
+  notes: [36, 38, 42, 49]
+  use_for: [verse, main]
+
+own_doom.mid:
+  style: "Doom Halftime"
+  bpm_range: [40, 80]
+  feel: halftime
+  cymbal: hihat_closed
+  density: low
+  intensity: low
+  bars: 1
+  notes: [36, 38, 42, 49]
+  use_for: [verse, main]
+
+own_ballad.mid:
+  style: "Slow Ballad Halftime Ride"
+  bpm_range: [55, 90]
+  feel: halftime
+  cymbal: ride
+  density: low
+  intensity: low
+  bars: 1
+  notes: [36, 38, 49, 51]
+  use_for: [intro, verse]
+
