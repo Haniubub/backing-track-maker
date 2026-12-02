@@ -1,85 +1,85 @@
-# Architektur
+# Architecture
 
-Universelle Backing-Track-Engine: konfigurationsgetriebene Musikgenerierung
-ohne KI-Libraries (nur Markov-Ketten + deterministische Regeln).
-Eine Pipeline verwandelt YAML-Genre-Profile + MIDI-Grooves in fertig
-gemasterte WAV-Dateien (REAPER-Rendering).
+Universal backing track engine: configuration-driven music generation
+without AI libraries (Markov chains and deterministic rules only).
+One pipeline turns YAML genre profiles and MIDI grooves into fully
+mastered WAV files (rendered in REAPER).
 
 ## Pipeline
 
     config/test_cases.yaml -> genres.load_genre -> arrange.build_track
-        -> midi_out.write_track_files (MIDI-Spuren + Groove-Segmente)
+        -> midi_out.write_track_files (MIDI tracks + groove segments)
         -> render.render (REAPER headless -> WAV)
         -> master.master_track (ffmpeg loudnorm, -14 LUFS)
 
-## Module (src/)
+## Modules (src/)
 
-| Modul | Verantwortung |
+| Module | Responsibility |
 |---|---|
-| model.py | NoteEvent (frozen dataclass, Ticks) |
-| cells.py | Rhythmuszellen pro Schlag (rest/sustain/downpm/updown/gallop/revgallop/triplet) |
-| markov.py | Generische Markov-Kette: Gewichte, restrict(), with_chord_boost() |
-| theory.py | Notennamen->MIDI, Skalen (MODES), Instrumentenbereiche (RANGES), clamp_to_range() |
-| modes.py | Lädt/validiert config/modes.yaml (Intervalle, Charakterstufen, Kadenz-Grade) |
-| harmony.py | Akkordfolge (progression_degree), Akkordtöne aus Skala, Keys-Begleitung |
-| genres.py | Lädt/validiert config/genres/*.yaml |
-| groove_analysis.py | kick_beats()/snare_beats() aus Drum-MIDI |
-| riff.py | Riff-Generator: Vokabular, Motiv, Akkordkopplung, Kadenz, Voicing, Jitter |
-| bass.py | Bass aus Gitarrengrundtönen ableiten (exact/beat) |
-| groove_builder.py | Eigene Drum-Grooves aus config/grooves.yaml erzeugen |
-| arrange.py | Songform: Sections mit Länge, Besetzung, Groove, Progression |
-| midi_out.py | MIDI-Serialisierung, Groove-Segmente aneinanderreihen, Drum-Fills (Snare/Tom-Roll) + Crash-Akzente alle 4 Takte |
-| render.py | RPP-Template füllen + REAPER headless rendern |
-| master.py | Loudness-Mastering auf -14 LUFS (ffmpeg two-pass linear) |
-| batch.py | Pipeline-Orchestrierung über config/test_cases.yaml |
+| model.py | NoteEvent (frozen dataclass, ticks) |
+| cells.py | Rhythm cells per beat (rest/sustain/downpm/updown/gallop/revgallop/triplet) |
+| markov.py | Generic Markov chain: weights, restrict(), with_chord_boost() |
+| theory.py | Note names to MIDI, scales (MODES), instrument ranges (RANGES), clamp_to_range() |
+| modes.py | Loads and validates config/modes.yaml (intervals, characteristic degrees, cadence degrees) |
+| harmony.py | Chord progression (progression_degree), chord tones from the scale, keys accompaniment |
+| genres.py | Loads and validates config/genres/*.yaml |
+| groove_analysis.py | kick_beats()/snare_beats() from drum MIDI |
+| riff.py | Riff generator: vocabulary, motif, chord coupling, cadence, voicing, jitter |
+| bass.py | Derives the bass from the guitar root notes (exact/beat) |
+| groove_builder.py | Generates original drum grooves from config/grooves.yaml |
+| arrange.py | Song structure: sections with length, instrumentation, groove, progression |
+| midi_out.py | MIDI serialization, chaining groove segments, drum fills (snare/tom roll) + crash accents every 4 bars |
+| render.py | Fills the RPP template + renders headless in REAPER |
+| master.py | Loudness mastering to -14 LUFS (ffmpeg two-pass, linear) |
+| batch.py | Pipeline orchestration over config/test_cases.yaml |
 
-## Musikalische Regeln (alle als pytest abgesichert)
+## Musical rules (all covered by pytest)
 
-1. Keine Tritonus-Sprünge (6 Halbtöne) in der Tonhöhen-Kette
-2. Kadenz am Phrasenende: modusspezifischer Anlauf-Ton (modes.yaml cadence_degrees)
-3. Melodie folgt pro Takt der Akkordfolge (with_chord_boost)
-4. Kick-Synkopen: Zellengewichte cells_on_kick/cells_off_kick
-5. Snare-Backbeat: cells_on_snare (Gitarre spielt auf 2 und 4)
-6. Phrasenkontur: beat_velocity (Schlag 1/3 betont)
-6b. Rhythmus-Tonhöhen-Kopplung: betonte Anschläge (down) ziehen
-    Akkordtöne/Grundton, unbetonte (up) ziehen Durchgangstöne. Die Regel ist
-    modal (im Code), die Stärke dosiert das Genre: pitch_accent_coupling (0-1)
-7. Determinismus: gleicher Seed -> bitgleiche Events
-8. Skalentreue: alle Töne liegen in der Modus-Skala, im Instrumentenbereich
+1. No tritone leaps (6 semitones) in the pitch sequence
+2. Cadence at the end of a phrase: mode-specific approach note (modes.yaml cadence_degrees)
+3. The melody follows the chord progression bar by bar (with_chord_boost)
+4. Kick syncopation: cell weights cells_on_kick/cells_off_kick
+5. Snare backbeat: cells_on_snare (guitar plays on 2 and 4)
+6. Phrase contour: beat_velocity (beats 1 and 3 accented)
+6b. Rhythm-pitch coupling: accented hits (down) pull toward chord tones and
+    the root, unaccented hits (up) pull toward passing tones. The rule is
+    modal (in code); the genre sets its strength: pitch_accent_coupling (0-1)
+7. Determinism: same seed -> bit-identical events
+8. Scale fidelity: every note lies in the mode's scale and within the instrument's range
 
-## Konfiguration (nur YAML)
+## Configuration (YAML only)
 
-- config/modes.yaml: Skalen, charakteristische Stufen, Kadenz-Grade
-- config/genres/*.yaml: komplettes Genre-Profil inkl. arrangement (Songform)
-- config/grooves.yaml: eigene Drum-Grooves (neu = neue Section)
-- config/test_cases.yaml: Produktions-Matrix (root x bpm x genre x mode x seed)
+- config/modes.yaml: scales, characteristic degrees, cadence degrees
+- config/genres/*.yaml: complete genre profile including arrangement (song structure)
+- config/grooves.yaml: original drum grooves (new groove = new section)
+- config/test_cases.yaml: production matrix (root x bpm x genre x mode x seed)
 
-Neues Genre hinzufügen = neue Datei in config/genres/. Kein Code.
-Neuen Groove hinzufügen = Section in config/grooves.yaml, dann
+Adding a genre = a new file in config/genres/. No code.
+Adding a groove = a section in config/grooves.yaml, then
 `python -m src.groove_builder`.
 
-## REAPER-Templates (Klang-Klassen)
+## REAPER templates (sound classes)
 
-Der Klang eines Templates ist der Plugin-Zustand (VST-Blöcke mit base64) –
-das wird in REAPER gebaut, nicht im Code. Geplante Klassen (eine Datei
-templates/<name>.RPP pro Klasse):
+A template's sound is its plugin state (VST blocks in base64). It is built
+in REAPER, not in code. Planned classes (one file templates/<name>.RPP per
+class):
 
-| Template | Genres | Instrumente |
+| Template | Genres | Instruments |
 |---|---|---|
-| metal (bestehend) | die 10 Metal-Genres | verzerrte Gitarre (Emissary), MT-Power-Drums |
-| crunch | Rock, Blues, Country, Surf | Clean/Crunch-Amp |
-| funk | Funk, Soul | Clean-Gitarre + Piano/E-Piano, anderes Drumkit |
-| electronic | Synthwave, Ambient | Synth-Pads, elektronische Drums |
-| acoustic | Ballad, Country | akustische Gitarre |
+| metal (existing) | the 10 metal genres | distorted guitar (Emissary), MT Power drums |
+| crunch | rock, blues, country, surf | clean/crunch amp |
+| funk | funk, soul | clean guitar + piano/electric piano, different drum kit |
+| electronic | synthwave, ambient | synth pads, electronic drums |
+| acoustic | ballad, country | acoustic guitar |
 
-Regeln:
-- Jedes neue Template entsteht als KOPIE von metal.RPP (Öffnen, "Save as",
-  dann Plugins tauschen) – so bleiben Spurnamen, Item-Pfade und
-  Render-Einstellungen identisch.
-- Immer exakt die Schreibweise .RPP verwenden (kein Fallback im Code).
-- Das Genre-Profil wählt das Template über das Feld `template` (Default
-  "metal"); render.py wirft einen klaren Fehler, wenn die Datei fehlt.
+Rules:
+- Every new template starts as a COPY of metal.RPP (open, "Save as",
+  then swap plugins), so track names, item paths and render settings stay
+  identical.
+- Always use the exact spelling .RPP (no fallback in code).
+- The genre profile selects the template via the `template` field (default
+  "metal"); render.py raises a clear error if the file is missing.
 
-## Lizenz
+## License
 
-Siehe docs/LICENSING.md (alle Drum-Patterns sind eigene Patterns).
+See docs/LICENSING.md (all drum patterns are original).

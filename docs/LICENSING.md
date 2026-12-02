@@ -1,38 +1,34 @@
-# Lizenz-Bestandsaufnahme (EULA-Check)
+# License review (EULA check)
 
-**Status: teilweise gelöst – eigene Grooves implementiert, Rest vor dem Verkauf prüfen.**
+**Status: partly resolved. Original grooves are implemented; the remaining sound sources must be checked before selling tracks.**
 
-Diese Engine nutzt Freeware-Instrumente und Fremd-Patterns. Die Erstellung von
-Musik mit Freeware-Instrumenten ist in der Regel erlaubt; der **Weiterverkauf
-von Samples/Loops als eigenständiges Audio-Produkt** ist bei vielen Herstellern
-ausdrücklich verboten. Da Backing Tracks genau solche eigenständigen
-Audio-Produkte sind, muss jeder Bestandteil einzeln geprüft werden.
+This engine uses freeware instruments. Making music with freeware instruments is usually allowed. Many vendors, however, explicitly prohibit **reselling samples or loops as a standalone audio product**. Backing tracks are exactly that kind of standalone audio product, so every component has to be checked individually.
 
-## Bestandteile und Risiko
+## Components and risk
 
-| Bestandteil | Quelle | Risiko für den Verkauf |
+| Component | Source | Risk when selling |
 |---|---|---|
-| grooves/own_*.mid (Drum-Pattern) | **Eigen erzeugt** (src/groove_builder.py aus config/grooves.yaml) | **Kein Risiko** – vollständig eigene Patterns |
-| Frühere Legacy-Patterns aus MT Power Drum Kit 2 | MANDA AUDIO | Entfernt – in diesem Repo nicht enthalten |
-| Drums-Sound in templates/metal.RPP | MT-PowerDrumKit (MANDA AUDIO) AUi | Mittel – Freeware, kommerzielle Nutzung laut Hersteller erlaubt (Version prüfen) |
-| Gitarre/Bass-Sound | Ample Guitar M Lite / Ample Bass P Lite (Ample Sound, VST3i) | Niedrig – Musikproduktion erlaubt, Samples nicht redistribuieren |
-| Gitarrenamp | Ignite Emissary (STL Tones), Freeware | Niedrig |
-| Cabinet-IR 'RK 4x12 V30 SNH MD421W 45 deg' | Ignite NadIR Bundle (STL Tones) | Niedrig – IR in Produktionen ok, IR-Datei selbst nicht verkaufen |
+| grooves/own_*.mid (drum patterns) | **Generated in-house** (src/groove_builder.py from config/grooves.yaml) | **None** – fully original patterns |
+| Former legacy patterns from MT Power Drum Kit 2 | MANDA AUDIO | Removed – not included in this repository |
+| Drum sound in templates/metal.RPP | MT-PowerDrumKit (MANDA AUDIO) AUi | Medium – freeware; commercial use allowed according to the vendor (check the version) |
+| Guitar and bass sound | Ample Guitar M Lite / Ample Bass P Lite (Ample Sound, VST3i) | Low – music production allowed, do not redistribute samples |
+| Guitar amp | Ignite Emissary (STL Tones), freeware | Low |
+| Cabinet IR 'RK 4x12 V30 SNH MD421W 45 deg' | Ignite NadIR bundle (STL Tones) | Low – IR fine in productions, do not sell the IR file itself |
 
-## Empfehlung
+## Recommendations
 
-1. **EULAs einholen** (Stand: <Datum>):
-   - MANDA AUDIO MT Power Drum Kit: https://www.mt-powerdrumkit.com/ (Lizenztext prüfen)
+1. **Collect the EULAs** (as of: <date>):
+   - MANDA AUDIO MT Power Drum Kit: https://www.mt-powerdrumkit.com/ (check the license text)
    - Ample Sound: https://www.amplesound.net/ (EULA/AGML-ABPL Lite)
-   - STL Tones / Ignite: https://stltones.com/ (Emissary/NadIR Freeware)
-2. **Drum-Pattern ersetzen**: ✅ Erledigt – `grooves/own_*.mid` werden per
-   `python -m src.groove_builder` aus `config/grooves.yaml` erzeugt.
-   Neue Grooves sind eine neue YAML-Section, keine Fremd-Lizenz.
-   Die früheren MT-Power-Patterns sind in diesem Repo nicht enthalten.
-3. **Doku aktuell halten**: Dieses Dokument pro Asset mit Lizenz-Status erweitern.
+   - STL Tones / Ignite: https://stltones.com/ (Emissary/NadIR freeware)
+2. **Replace the drum patterns:** ✅ Done – `grooves/own_*.mid` are generated with
+   `python -m src.groove_builder` from `config/grooves.yaml`.
+   A new groove is a new YAML section, with no third-party license.
+   The former MT Power patterns are not included in this repository.
+3. **Keep this document current:** add the license status of every new asset.
 
-## Entscheidender Punkt
+## Key point
 
-Der **Code** der Engine ist kein Lizenzproblem – er ist vollständig eigen.
-Lizenzrelevant sind nur die Klangquellen in den REAPER-Templates. Alle
-Drum-Patterns in grooves/ sind eigene Patterns.
+The engine's **code** is not a licensing issue – it is entirely original.
+Only the sound sources in the REAPER templates are license-relevant. All
+drum patterns in grooves/ are original patterns.

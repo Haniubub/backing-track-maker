@@ -1,72 +1,72 @@
 # Backing Track Maker
 
-**Backing Tracks aus Musiktheorie statt aus einem KI-Modell.**
+**Backing tracks from music theory, not from an AI model.**
 
-Die Engine komponiert komplette Backing Tracks mit Gitarren-Riffs, Bass, Keys, Drums und Songform nach expliziten musikalischen Regeln. Sie rendert sie zu fertig gemasterten WAV-Dateien auf -14 LUFS. Jeder Ton ist nachvollziehbar: Er folgt aus Skala, Akkordfolge, Rhythmus und einem Seed.
+The engine composes complete backing tracks with guitar riffs, bass, keys, drums and song structure, following explicit musical rules. It renders them to fully mastered WAV files at -14 LUFS. Every note is traceable: it follows from scale, chord progression, rhythm and a seed.
 
-## Warum kein KI-Modell
+## Why no AI model
 
-- **Keine Trainingsdaten, keine Wasserzeichen.** Die Musik entsteht aus Regeln und Markov-Ketten, nicht aus einem trainierten Modell. Die Ausgabe ist kein KI-generierter Inhalt.
-- **Unbegrenzt viele Tracks.** Grundton × Tempo × Genre × Modus × Seed: Jeder neue Seed ergibt einen neuen Track.
-- **Reproduzierbar.** Gleicher Seed, bitgleiche Noten.
-- **Steuerbar ohne Code.** Genres, Skalen und Grooves sind YAML. Ein neues Genre ist eine neue Datei.
+- **No training data, no watermarks.** The music comes from rules and Markov chains, not from a trained model. The output is not AI-generated content.
+- **Unlimited tracks.** Root × tempo × genre × mode × seed: every new seed produces a new track.
+- **Reproducible.** Same seed, bit-identical notes.
+- **Configurable without code.** Genres, scales and grooves are YAML. A new genre is a new file.
 
-## Was die Engine kann
+## What the engine does
 
-- 27 Genre-Profile von Ambient über Blues und Funk bis Thrash
-- 9 Modi: Ionisch, Dorisch, Phrygisch, Mixolydisch, Äolisch, Harmonisch Moll, Phrygisch-Dominant, Lydisch-Dominant, Ungarisch Moll
-- Songform aus Abschnitten wie Intro, Verse, Chorus, Break und Outro, jeder mit eigener Besetzung, eigenem Groove und eigener Akkordfolge
-- 9 eigene Drum-Grooves mit Fills und Crash-Akzenten
-- Headless-Rendering in REAPER, Loudness-Mastering mit ffmpeg
+- 27 genre profiles, from ambient through blues and funk to thrash
+- 9 modes: Ionian, Dorian, Phrygian, Mixolydian, Aeolian, harmonic minor, Phrygian dominant, Lydian dominant, Hungarian minor
+- Song structure built from sections such as intro, verse, chorus, break and outro, each with its own instrumentation, groove and chord progression
+- 9 original drum grooves with fills and crash accents
+- Headless rendering in REAPER, loudness mastering with ffmpeg
 
-## Musiktheorie als Regelwerk
+## Music theory as a rule set
 
-Riffs entstehen aus gewichteten Markov-Ketten über Rhythmuszellen und Tonhöhen. Die Regeln legen fest, was davon erlaubt ist. Jede Regel ist mit pytest abgesichert, insgesamt 127 Tests.
+Riffs are drawn from weighted Markov chains over rhythm cells and pitches. The rules define what is allowed. Every rule is covered by pytest, 127 tests in total.
 
-- **Skalentreue:** Jeder Ton liegt in der Modus-Skala und im Tonumfang des Instruments.
-- **Akkordbezug:** Die Melodie folgt Takt für Takt der Akkordfolge.
-- **Kadenz:** Phrasen enden auf einem modusspezifischen Anlauf-Ton.
-- **Stimmführung:** keine Tritonus-Sprünge.
-- **Rhythmus folgt den Drums:** Synkopen zur Kick, Gitarrenanschläge auf der Snare (2 und 4).
-- **Betonung:** Schwere Zählzeiten ziehen Akkordtöne, leichte Zählzeiten Durchgangstöne.
+- **Scale fidelity:** every note lies in the mode's scale and within the instrument's range.
+- **Chord awareness:** the melody follows the chord progression bar by bar.
+- **Cadence:** phrases end on a mode-specific approach note.
+- **Voice leading:** no tritone leaps.
+- **Rhythm follows the drums:** syncopation against the kick, guitar hits on the snare (beats 2 and 4).
+- **Accents:** strong beats pull toward chord tones, weak beats toward passing tones.
 
-Details zu Modulen und Regeln: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+Modules and rules in detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Pipeline
 
 ```
-config/test_cases.yaml -> Genre-Profil laden -> Songform und Spuren bauen
-  -> MIDI-Spuren schreiben -> REAPER rendert headless -> ffmpeg mastert auf -14 LUFS
+config/test_cases.yaml -> load genre profile -> build song structure and parts
+  -> write MIDI tracks -> REAPER renders headless -> ffmpeg masters to -14 LUFS
 ```
 
-## Schnellstart
+## Quick start
 
 ```bash
 pip install mido PyYAML pytest
-python3 -m pytest -q                  # 127 Tests, dazu 1 Render-Smoke-Test, der REAPER braucht
-python3 -m src.groove_builder         # eigene Drum-Grooves neu erzeugen
+python3 -m pytest -q                  # 127 tests, plus 1 render smoke test that needs REAPER
+python3 -m src.groove_builder         # regenerate the original drum grooves
 REAPER_PATH="/Applications/REAPER.app/Contents/MacOS/reaper" python3 -m src.batch
 ```
 
-Ergebnis: `out/*.wav`, ein fertig gemasterter Track pro Eintrag in `config/test_cases.yaml`. Mit REAPER dauert ein Track etwa eine Minute.
+Output: `out/*.wav`, one fully mastered track per entry in `config/test_cases.yaml`. With REAPER installed, a track takes about one minute.
 
-## Voraussetzungen für das Rendern
+## Requirements for rendering
 
-- Python 3.10 oder neuer
-- REAPER und ffmpeg
-- Die Freeware-Plugins aus den Templates: MT Power Drum Kit 2, Ample Guitar M Lite, Ample Bass P Lite, Ignite Emissary und NadIR
+- Python 3.10 or newer
+- REAPER and ffmpeg
+- The freeware plugins used in the templates: MT Power Drum Kit 2, Ample Guitar M Lite, Ample Bass P Lite, Ignite Emissary and NadIR
 
-Für die kommerzielle Nutzung gerenderter Tracks gelten die Lizenzen dieser Plugins, siehe [docs/LICENSING.md](docs/LICENSING.md).
+Commercial use of rendered tracks is subject to the licenses of these plugins, see [docs/LICENSING.md](docs/LICENSING.md).
 
-## Projektstruktur
+## Project structure
 
-- `src/` – Engine
-- `config/` – Modi, Genres, Grooves und Produktionsmatrix (alles YAML)
-- `grooves/` – eigene Drum-Grooves (MIDI)
-- `templates/` – REAPER-Vorlagen: metal, crunch, funk, acoustic
+- `src/` – engine
+- `config/` – modes, genres, grooves and production matrix (all YAML)
+- `grooves/` – original drum grooves (MIDI)
+- `templates/` – REAPER templates: metal, crunch, funk, acoustic
 - `tests/` – pytest
-- `docs/` – Architektur, Specs, Recherche, Lizenz-Check
+- `docs/` – architecture, specs, research, license check
 
-## Lizenz
+## License
 
-Alle Rechte vorbehalten, siehe [LICENSE](LICENSE).
+All rights reserved, see [LICENSE](LICENSE).
