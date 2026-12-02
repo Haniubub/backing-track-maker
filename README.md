@@ -1,21 +1,43 @@
 # Backing Track Maker
 
-Konfigurationsgetriebene Engine, die komplette Backing Tracks erzeugt: von der Songform über Gitarren-Riffs, Bass, Keys und Drums bis zur gemasterten WAV-Datei auf -14 LUFS. Ohne KI-Bibliotheken: Die Musik entsteht aus Markov-Ketten und deterministischen musikalischen Regeln.
+**Backing Tracks aus Musiktheorie statt aus einem KI-Modell.**
 
-## So funktioniert es
+Die Engine komponiert komplette Backing Tracks mit Gitarren-Riffs, Bass, Keys, Drums und Songform nach expliziten musikalischen Regeln. Sie rendert sie zu fertig gemasterten WAV-Dateien auf -14 LUFS. Jeder Ton ist nachvollziehbar: Er folgt aus Skala, Akkordfolge, Rhythmus und einem Seed.
+
+## Warum kein KI-Modell
+
+- **Keine Trainingsdaten, keine Wasserzeichen.** Die Musik entsteht aus Regeln und Markov-Ketten, nicht aus einem trainierten Modell. Die Ausgabe ist kein KI-generierter Inhalt.
+- **Unbegrenzt viele Tracks.** Grundton × Tempo × Genre × Modus × Seed: Jeder neue Seed ergibt einen neuen Track.
+- **Reproduzierbar.** Gleicher Seed, bitgleiche Noten.
+- **Steuerbar ohne Code.** Genres, Skalen und Grooves sind YAML. Ein neues Genre ist eine neue Datei.
+
+## Was die Engine kann
+
+- 27 Genre-Profile von Ambient über Blues und Funk bis Thrash
+- 9 Modi: Ionisch, Dorisch, Phrygisch, Mixolydisch, Äolisch, Harmonisch Moll, Phrygisch-Dominant, Lydisch-Dominant, Ungarisch Moll
+- Songform aus Abschnitten wie Intro, Verse, Chorus, Break und Outro, jeder mit eigener Besetzung, eigenem Groove und eigener Akkordfolge
+- 9 eigene Drum-Grooves mit Fills und Crash-Akzenten
+- Headless-Rendering in REAPER, Loudness-Mastering mit ffmpeg
+
+## Musiktheorie als Regelwerk
+
+Riffs entstehen aus gewichteten Markov-Ketten über Rhythmuszellen und Tonhöhen. Die Regeln legen fest, was davon erlaubt ist. Jede Regel ist mit pytest abgesichert, insgesamt 127 Tests.
+
+- **Skalentreue:** Jeder Ton liegt in der Modus-Skala und im Tonumfang des Instruments.
+- **Akkordbezug:** Die Melodie folgt Takt für Takt der Akkordfolge.
+- **Kadenz:** Phrasen enden auf einem modusspezifischen Anlauf-Ton.
+- **Stimmführung:** keine Tritonus-Sprünge.
+- **Rhythmus folgt den Drums:** Synkopen zur Kick, Gitarrenanschläge auf der Snare (2 und 4).
+- **Betonung:** Schwere Zählzeiten ziehen Akkordtöne, leichte Zählzeiten Durchgangstöne.
+
+Details zu Modulen und Regeln: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## Pipeline
 
 ```
 config/test_cases.yaml -> Genre-Profil laden -> Songform und Spuren bauen
   -> MIDI-Spuren schreiben -> REAPER rendert headless -> ffmpeg mastert auf -14 LUFS
 ```
-
-- **Genres als YAML:** 27 Genre-Profile von Ambient bis Thrash. Ein neues Genre ist eine neue YAML-Datei, kein Code.
-- **Riffs aus Markov-Ketten:** Rhythmuszellen und Tonhöhen kommen aus gewichteten Markov-Ketten und sind an Akkordfolge, Kick und Snare gekoppelt.
-- **Musikalische Regeln als Tests:** keine Tritonus-Sprünge, Kadenz am Phrasenende, Skalentreue, Snare-Backbeat und weitere. Jede Regel ist mit pytest abgesichert.
-- **Deterministisch:** Gleicher Seed ergibt bitgleiche Noten.
-- **Eigene Drum-Grooves:** 9 Grooves, erzeugt aus `config/grooves.yaml`.
-
-Details zu Modulen und Regeln: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Schnellstart
 
@@ -26,13 +48,15 @@ python3 -m src.groove_builder         # eigene Drum-Grooves neu erzeugen
 REAPER_PATH="/Applications/REAPER.app/Contents/MacOS/reaper" python3 -m src.batch
 ```
 
-Ergebnis: `out/*.wav`, ein fertig gemasterter Track pro Eintrag in `config/test_cases.yaml` (Grundton × Tempo × Genre × Modus × Seed). Mit REAPER dauert ein Track etwa eine Minute.
+Ergebnis: `out/*.wav`, ein fertig gemasterter Track pro Eintrag in `config/test_cases.yaml`. Mit REAPER dauert ein Track etwa eine Minute.
 
 ## Voraussetzungen für das Rendern
 
 - Python 3.10 oder neuer
 - REAPER und ffmpeg
-- Die Freeware-Plugins aus den Templates: MT Power Drum Kit 2, Ample Guitar M Lite, Ample Bass P Lite, Ignite Emissary und NadIR (siehe [docs/LICENSING.md](docs/LICENSING.md))
+- Die Freeware-Plugins aus den Templates: MT Power Drum Kit 2, Ample Guitar M Lite, Ample Bass P Lite, Ignite Emissary und NadIR
+
+Für die kommerzielle Nutzung gerenderter Tracks gelten die Lizenzen dieser Plugins, siehe [docs/LICENSING.md](docs/LICENSING.md).
 
 ## Projektstruktur
 
