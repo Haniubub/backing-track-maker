@@ -2,10 +2,10 @@ import os
 import mido
 
 def _drum_beats(midi_path: str, bars: int, ticks_per_beat: int, drum_note: int):
-    """Gibt ein set von Schlagindizes zurück, auf denen drum_note liegt.
-    Index 0 = erster Schlag des ersten Takts.
-    Positionen werden auf den nächsten Schlag gerundet.
-    Fehlt die Datei oder enthält sie den Ton nicht, wird set() zurückgegeben."""
+    """Returns a set of beat indices on which drum_note occurs.
+    Index 0 = first beat of the first bar.
+    Positions are rounded to the nearest beat.
+    If the file is missing or does not contain the note, set() is returned."""
     if not os.path.isfile(midi_path):
         return set()
 
@@ -17,7 +17,7 @@ def _drum_beats(midi_path: str, bars: int, ticks_per_beat: int, drum_note: int):
         for msg in track:
             abs_time += msg.time
             if msg.type == 'note_on' and msg.note == drum_note and msg.velocity > 0:
-                # Schlag in der eigenen tpb der Datei, dann in Taktposition
+                # beat in the file's own tpb, then bar position
                 beat = round(abs_time / file_tpb)
                 beat_in_bar = beat % 4
                 beats_in_bar.add(beat_in_bar)
@@ -25,7 +25,7 @@ def _drum_beats(midi_path: str, bars: int, ticks_per_beat: int, drum_note: int):
     if not beats_in_bar:
         return set()
 
-    # Über die Taktzahl wiederholen
+    # repeat across the number of bars
     result = set()
     for bar in range(bars):
         for beat_in_bar in beats_in_bar:
@@ -34,10 +34,10 @@ def _drum_beats(midi_path: str, bars: int, ticks_per_beat: int, drum_note: int):
 
 
 def kick_beats(midi_path: str, bars: int, ticks_per_beat: int = 480, kick_note: int = 36):
-    """Schlagindizes mit Kickdrum (36)."""
+    """Beat indices with kick drum (36)."""
     return _drum_beats(midi_path, bars, ticks_per_beat, kick_note)
 
 
 def snare_beats(midi_path: str, bars: int, ticks_per_beat: int = 480, snare_note: int = 38):
-    """Schlagindizes mit Snare (38)."""
+    """Beat indices with snare (38)."""
     return _drum_beats(midi_path, bars, ticks_per_beat, snare_note)

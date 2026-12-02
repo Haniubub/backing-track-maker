@@ -8,7 +8,7 @@ from src.master import master_track, analyze_loudness
 
 
 def _make_test_wav(path):
-    # 3 Sekunden leiser Sinus (500 Hz, -20 dB)
+    # 3 seconds of quiet sine (500 Hz, -20 dB)
     subprocess.run(
         ["ffmpeg", "-y", "-f", "lavfi", "-i",
          "sine=frequency=500:duration=3",

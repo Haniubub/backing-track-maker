@@ -4,30 +4,30 @@ from .theory import clamp_to_range
 
 
 def progression_degree(progression: List[int], bar: int) -> int:
-    """Grad der Akkordfolge für Takt bar (zyklisch über die Liste)."""
+    """Degree of the chord progression for bar `bar` (cycling through the list)."""
     return progression[bar % len(progression)]
 
 
-# Akkord-Qualitäten: Halbton-Offsets vom Akkord-Grundton.
-# Im Genre-YAML werden sie über die SKALENSTUFE (0..6) zugeordnet,
-# nicht über absolute Töne – so gilt dieselbe Zuordnung in jedem
-# Modus und jeder Tonart (Stufe 4 = V-Akkord, egal ob mixolydisch
-# oder dorisch; nur die konkreten Töne entstehen aus dem Modus).
+# Chord qualities: semitone offsets from the chord root.
+# In the genre YAML they are assigned per SCALE DEGREE (0..6),
+# not per absolute note – so the same mapping applies in every
+# mode and every key (degree 4 = V chord, whether Mixolydian
+# or Dorian; only the concrete notes come from the mode).
 CHORD_QUALITIES = {
-    "dom7": [0, 4, 7, 10],  # Dominantsept (Grundton, gr. Terz, Quinte, kl. Septime)
+    "dom7": [0, 4, 7, 10],  # dominant seventh (root, major third, fifth, minor seventh)
 }
 
 
 def chord_function(scale: List[int], degree: int) -> str:
-    """Harmonische Funktion eines Grads (funktionale Harmonielehre).
+    """Harmonic function of a degree (functional harmony).
 
-    - 'T' Tonika (Grad 0)
-    - 'S' Subdominante (Grad 3 = 4. Stufe)
-    - 'D' Dominante (Grad 4 = 5. Stufe)
-    - 'M' Mediante/Nebenstufe (alle übrigen)
+    - 'T' tonic (degree 0)
+    - 'S' subdominant (degree 3 = 4th step)
+    - 'D' dominant (degree 4 = 5th step)
+    - 'M' mediant/secondary degree (all others)
 
-    Grundlage für Kadenz-Hierarchien und Spannungsbögen (T = Ruhe,
-    D = Spannung, S = vermittelnd).
+    Basis for cadence hierarchies and tension arcs (T = rest,
+    D = tension, S = mediating).
     """
     d = degree % len(scale)
     if d == 0:
@@ -41,16 +41,16 @@ def chord_function(scale: List[int], degree: int) -> str:
 
 def chord_tones(scale: List[int], degree: int, root_midi: int,
                 qualities: dict = None) -> List[int]:
-    """Akkordtöne für den Grad aus der Skala.
+    """Chord tones for the degree, taken from the scale.
 
-    Standard: diatonischer Dreiklang durch Drittel-Schichtung
-    (modale Akkorde): Grad d = Töne auf Stufe d, d+2, d+4.
+    Default: diatonic triad by stacking thirds
+    (modal chords): degree d = notes on steps d, d+2, d+4.
 
-    qualities: Abbildung Skalenstufe (0..6) -> Qualitätsname aus
-    CHORD_QUALITIES (z.B. {4: "dom7"}). Die Qualität wird relativ
-    zum Grad-Grundton gebaut (stufenbasiert, nicht absolut), daher
-    gilt dieselbe Zuordnung in jedem Modus und jeder Tonart.
-    Alles nicht Genannte bleibt beim diatonischen Dreiklang.
+    qualities: mapping scale degree (0..6) -> quality name from
+    CHORD_QUALITIES (e.g. {4: "dom7"}). The quality is built relative
+    to the degree's root (degree-based, not absolute), so
+    the same mapping applies in every mode and every key.
+    Everything not listed stays a diatonic triad.
     """
     if qualities is None:
         qualities = {}
@@ -73,27 +73,27 @@ def keys_notes(scale: List[int], root_midi: int, bars: int,
                ticks_per_beat: int = 480,
                seed: int = None,
                start_prev: list = None):
-    """Erzeugt die Keys-Begleitung als Liste von NoteEvent (relative Starts).
+    """Builds the keys accompaniment as a list of NoteEvent (relative starts).
 
-    Pro Takt wird der Akkord stimmgeführt (Block-Voice-Leading, voice_lead:
-    minimale Gesamtbewegung der Lage zum vorherigen Akkord; erster Akkord
-    mittlere Lage). Darüber liegt die rhythmische Figur – Standard das
-    Viertel-Arpeggio (1-3-5-3 Dreiklang, 1-3-5-7 Vierklang), oder per
-    keys_pattern/keys_patterns eine Stab-/Comping-Figur. Block-Voice-
-    Leading hält die Lage stabil (kein Tastatur-Ratschen) und bewegt bei
-    Akkordwechsel nur die nötigsten Stimmen – musikalische Tatsache im Code,
-    keine Dosierung.
+    Per bar the chord is voice-led (block voice leading, voice_lead:
+    minimal total movement of the position relative to the previous chord; first chord
+    in the middle register). On top sits the rhythmic figure – by default the
+    quarter-note arpeggio (1-3-5-3 triad, 1-3-5-7 seventh chord), or via
+    keys_pattern/keys_patterns a stab/comping figure. Block voice
+    leading keeps the position stable (no jumping around the keyboard) and on a
+    chord change moves only the voices that must move – a musical fact in code,
+    not a dosage.
 
-    voicing: "triad" = Block-Voice-Leading (voice_lead); "raw" = Grundton-
-              Lage ohne Stimmführung (A/B-Vergleich).
-    chord_qualities: stufenbasierte Akkord-Qualitäten (siehe chord_tones).
+    voicing: "triad" = block voice leading (voice_lead); "raw" = root
+              position without voice leading (A/B comparison).
+    chord_qualities: degree-based chord qualities (see chord_tones).
 
-    keys_pattern (optional): feste Figur pro Takt – Liste von {beat, dur, tone}:
-        beat: Schlagposition (0.0-4.0, gern 1.5 für Offbeat)
-        dur:  Dauer in Schlägen (kurz = Stab, lang = gehalten)
-        tone: Position in der gegriffenen Lage (0=unterster Ton).
-    keys_patterns (optional): POOL von Figuren; der Seed wählt pro Takt eine –
-      die Keys variieren mit dem Track-Seed UND im Song (echtes Comping).
+    keys_pattern (optional): fixed figure per bar – list of {beat, dur, tone}:
+        beat: beat position (0.0-4.0, e.g. 1.5 for an offbeat)
+        dur:  duration in beats (short = stab, long = held)
+        tone: position within the fingered voicing (0 = lowest note).
+    keys_patterns (optional): POOL of figures; the seed picks one per bar –
+      the keys vary with the track seed AND within the song (real comping).
     """
     from .model import NoteEvent
     from .voicing import voice_lead
@@ -106,7 +106,7 @@ def keys_notes(scale: List[int], root_midi: int, bars: int,
     rng = random.Random(seed) if (keys_patterns is not None and seed is not None) else None
 
     events = []
-    # vorherige Lage (Block-Voice-Leading); start_prev verbindet Sections
+    # previous position (block voice leading); start_prev connects sections
     prev = start_prev
     for bar in range(bars):
         degree = progression_degree(progression, bar)
@@ -133,8 +133,8 @@ def keys_notes(scale: List[int], root_midi: int, bars: int,
                     pitch=chord[role % len(chord)],
                     velocity=100))
         else:
-            # Stabs: tone = Position in der stimmgeführten Lage (0=unterster).
-            # Start = (bar*4 + beat) in Ticks.
+            # Stabs: tone = position within the voice-led voicing (0 = lowest).
+            # Start = (bar*4 + beat) in ticks.
             for p in figure:
                 events.append(NoteEvent(
                     start=int(round((bar * 4 + p["beat"]) * ticks_per_beat)),

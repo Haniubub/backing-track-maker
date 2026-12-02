@@ -1,17 +1,17 @@
 name: reggae
 bpm_range: [70, 110]
 
-# Quellen: mdwiki.org "Skank (guitar)", blog.rastatoday.com "Reggae Skank
-# Rhythm" (Offbeat-Akkorde auf 2 und 4)
+# Sources: mdwiki.org "Skank (guitar)", blog.rastatoday.com "Reggae Skank
+# Rhythm" (offbeat chords on 2 and 4)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [43, 57]
 note_range: [43, 62]
 bass_range: [31, 47]
 bass_follow: beat
 bass_velocity_scale: 0.75
 
-# Rhythmik: Offbeat-Skank (die neue "skank"-Zelle)
+# Rhythm: offbeat skank (the new "skank" cell)
 cells_on_kick:
   skank: 60
   downpm: 25
@@ -25,12 +25,12 @@ cells_on_snare:
   downpm: 30
   sustain: 20
 
-note_len_ratio: 0.5         # kurzer, perkussiver Anschlag
+note_len_ratio: 0.5         # short, percussive stroke
 
-# Harmonie: I - V - vi - IV (Dur, entspannt)
+# Harmony: I - V - vi - IV (major, relaxed)
 progression: [0, 4, 5, 3]
 chord_boost: 2.5
-pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.3   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.85, 1.0, 0.85]
 
 velocity: {down: 102, up: 74}

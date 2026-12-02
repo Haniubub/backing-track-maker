@@ -34,7 +34,7 @@ def test_build_groove_metal_8():
     snares = _note_times(path, 38)
     assert kicks == [0, 2.5]
     assert snares == [1, 3]
-    # 8tel Hi-Hat = 8 Noten
+    # 8th hi-hat = 8 notes
     hats = _note_times(path, 42)
     assert len(hats) == 8
 
@@ -49,9 +49,9 @@ def test_build_all_from_specs():
 
 
 def test_own_metal_8_analysis():
-    # Die Engine muss die eigenen Grooves genauso analysieren können
+    # The engine must be able to analyze its own grooves the same way
     path = "grooves/own_metal_8.mid"
     kicks = kick_beats(path, 1)
     snares = snare_beats(path, 1)
-    assert 0 in kicks and 2 in kicks   # Kick auf Schlag 1 und 3
-    assert 1 in snares and 3 in snares  # Snare auf 2 und 4
+    assert 0 in kicks and 2 in kicks   # kick on beats 1 and 3
+    assert 1 in snares and 3 in snares  # snare on 2 and 4

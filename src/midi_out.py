@@ -15,7 +15,7 @@ def _ensure_dir(path):
 
 
 def write_events(path, events, channel, bpm, ticks_per_beat=480, time_offset=0):
-    """Serialisiert eine Liste von NoteEvent als Typ-1-MIDI-Datei."""
+    """Serializes a list of NoteEvent as a type-1 MIDI file."""
     mid = mido.MidiFile(type=1, ticks_per_beat=ticks_per_beat)
 
     tempo_track = mido.MidiTrack()
@@ -28,12 +28,12 @@ def write_events(path, events, channel, bpm, ticks_per_beat=480, time_offset=0):
 
     ch = channel - 1  # mido uses 0-based channels
 
-    # Sortiere Events nach Startzeit
+    # Sort events by start time
     events_sorted = sorted(events, key=lambda e: e.start)
 
-    # on/off-Events nach absoluter Zeit schreiben – auch gleichzeitige Noten
-    # (z.B. Powerchords) müssen exakt positioniert bleiben, sonst driften
-    # alle Folgezeiten nach hinten.
+    # Write on/off events by absolute time – simultaneous notes too
+    # (e.g. power chords) must stay exactly positioned, otherwise
+    # all following times drift later.
     raw = []
     for ev in events_sorted:
         start = ev.start + time_offset
@@ -55,10 +55,10 @@ def write_events(path, events, channel, bpm, ticks_per_beat=480, time_offset=0):
 
 
 def _groove_segment_events(groove_path, target_bars):
-    """Sammelt alle spielbaren Events eines Grooves, normalisiert auf Start 0
-    und wiederholt, bis mindestens target_bars Takte abgedeckt sind.
+    """Collects all playable events of a groove, normalized to start at 0,
+    and repeats them until at least target_bars bars are covered.
 
-    Rückgabe: (events: List[(abs_time, msg)], ticks_per_beat)
+    Returns: (events: List[(abs_time, msg)], ticks_per_beat)
     """
     src = mido.MidiFile(groove_path)
     tpb = src.ticks_per_beat or 480
@@ -89,9 +89,9 @@ def _groove_segment_events(groove_path, target_bars):
     # Shift so the first note starts at time 0
     shifted_events = [(abs_time - first_note_time, m) for abs_time, m in all_events]
 
-    # Groove-Laenge in ganzen Takten, gemessen am letzten Anschlag.
-    # Ein Note-off, das ueber den Taktstrich ausklingt (z. B. die letzte
-    # 16tel-Hi-Hat), darf einen 1-Takt-Groove nicht auf 2 Takte strecken.
+    # Groove length in whole bars, measured from the last note onset.
+    # A note-off that rings past the bar line (e.g. the last
+    # 16th hi-hat) must not stretch a one-bar groove to two bars.
     last_onset = max((abs_time for abs_time, m in shifted_events
                       if m.type == 'note_on' and m.velocity > 0), default=0)
     loop = (last_onset // bar + 1) * bar
@@ -107,15 +107,15 @@ def _groove_segment_events(groove_path, target_bars):
 
 
 def _build_groove_events(segments, rng, fill=None, ring_out=None):
-    """Baut alle Drum-Events: Groove-Loops + Crash-Akzente + Fills + Ausklang.
+    """Builds all drum events: groove loops + crash accents + fills + ring-out.
 
-    Reine Funktion (kein Datei-I/O), dadurch direkt und schnell testbar.
-    fill: dict mit "every" (Periodenlaenge in Takten, innerhalb der Section)
-          und "at_section_end" (bool). Der Fill ersetzt NUR Beat 2-3 eines
-          Takts; Beat 0-1 des Grooves bleibt (der Fill baut auf).
-    ring_out: dict mit "bars" – im letzten Segment stoppt der Groove vor den
-          Ausklang-Takten, ein einzelner Crash liegt auf der "Eins".
-    Rückgabe: (events: List[(abs_time, msg)], ticks_per_beat)
+    Pure function (no file I/O), so it is directly and quickly testable.
+    fill: dict with "every" (period length in bars, within the section)
+          and "at_section_end" (bool). The fill replaces ONLY beats 2-3 of a
+          bar; beats 0-1 of the groove stay (the fill builds up).
+    ring_out: dict with "bars" – in the last segment the groove stops before the
+          ring-out bars, a single crash sits on the "one".
+    Returns: (events: List[(abs_time, msg)], ticks_per_beat)
     """
     if rng is None:
         rng = random.Random(0)
@@ -134,23 +134,23 @@ def _build_groove_events(segments, rng, fill=None, ring_out=None):
         tpb = seg_tpb
         bar_ticks = 4 * tpb
 
-        # Fill-Takte innerhalb der Section bestimmen (zaehlt pro Section neu)
+        # Determine fill bars within the section (counts afresh per section)
         fill_bars = set()
         every = fill.get("every")
         if every:
             fill_bars.update(bar for bar in range(every - 1, groove_bars, every))
         if fill.get("at_section_end", True):
             if not is_last:
-                fill_bars.add(groove_bars - 1)   # Uebergang zum naechsten Abschnitt
+                fill_bars.add(groove_bars - 1)   # transition to the next section
             elif ring_out_bars:
-                # Schluss-Fill: die letzten outro_fill_bars Takte vor dem Ausklang
-                # (Betonung statt Ruecknahme, Metal-Konvention) - ggf. doppelt lang.
+                # Ending fill: the last outro_fill_bars bars before the ring-out
+                # (emphasis instead of pulling back, metal convention) - possibly double length.
                 nfill = fill.get("outro_fill_bars", 1)
                 for k in range(1, max(1, nfill) + 1):
                     if groove_bars - k >= 0:
                         fill_bars.add(groove_bars - k)
 
-        # Groove-Events: in Fill-Takten nur Beat 0-1 behalten (Beat 2-3 raeumen)
+        # Groove events: in fill bars keep only beats 0-1 (clear beats 2-3)
         for abs_time, m in seg_events:
             t = cursor + abs_time
             bar = (t - cursor) // bar_ticks
@@ -160,8 +160,8 @@ def _build_groove_events(segments, rng, fill=None, ring_out=None):
                     continue
             all_events.append((t, m))
 
-        # Crash-Akzent alle 4 Takte - NUR wenn der Groove dort nicht selbst
-        # crasht (sonst Doppel-Crash: Groove-crash: [0] + Akzent am selben Tick).
+        # Crash accent every 4 bars - ONLY if the groove does not crash there
+        # itself (otherwise a double crash: groove crash: [0] + accent on the same tick).
         groove_crash_ticks = {abs_time for abs_time, m in seg_events
                               if m.type == 'note_on' and m.note == 49}
         for bar in range(groove_bars):
@@ -170,18 +170,18 @@ def _build_groove_events(segments, rng, fill=None, ring_out=None):
                 continue
             start, note, vel, dur = crash
             if start in groove_crash_ticks:
-                continue  # Groove crasht dort selbst -> kein zweiter Crash
+                continue  # the groove crashes there itself -> no second crash
             all_events.append((cursor + start, mido.Message('note_on', note=note, velocity=vel)))
             all_events.append((cursor + start + dur, mido.Message('note_off', note=note, velocity=vel)))
 
-        # Fill einfügen: Roll über Beat 2-3
+        # Insert the fill: roll across beats 2-3
         for bar in sorted(fill_bars):
             fill_start = cursor + bar * bar_ticks
             for (start, note, vel, dur) in fill_events(rng, tpb):
                 all_events.append((fill_start + start, mido.Message('note_on', note=note, velocity=vel)))
                 all_events.append((fill_start + start + dur, mido.Message('note_off', note=note, velocity=vel)))
 
-        # Ausklang: ein Crash auf der "Eins" des ersten Ausklang-Takts, dann nichts
+        # Ring-out: one crash on the "one" of the first ring-out bar, then nothing
         if ring_out_bars:
             crash_start = cursor + groove_bars * bar_ticks
             all_events.append((crash_start, mido.Message('note_on', note=49, velocity=110)))
@@ -194,9 +194,9 @@ def _build_groove_events(segments, rng, fill=None, ring_out=None):
 def _write_groove_segments(segments, output_path, bpm, rng=None, fill=None, ring_out=None):
     """segments: [(groove_path, bars), ...].
 
-    Jedes Segment wird auf seine Taktzahl wiederholt und aneinandergereiht,
-    mit Crash-Akzenten alle 4 Takte, Fills (periodisch je fill["every"]
-    innerhalb der Section + vor Section-Wechseln) und Ausklang (ring_out).
+    Each segment is repeated to its number of bars and chained,
+    with crash accents every 4 bars, fills (periodic per fill["every"]
+    within the section + before section changes) and ring-out (ring_out).
     """
     all_events, tpb = _build_groove_events(segments, rng, fill=fill, ring_out=ring_out)
 
@@ -228,15 +228,15 @@ def write_track_files(track_id, groove_segments, bass_notes, gtr_l_events, gtr_r
             raise FileNotFoundError(f"Groove file not found: {groove_path}")
 
     drums_dest = os.path.join(build_dir, "drums.mid")
-    # Groove-Segmente der Songform aneinandergereiht + Fills/Variation + Ausklang
+    # Groove segments of the song structure chained + fills/variation + ring-out
     _write_groove_segments(groove_segments, drums_dest, bpm,
                            rng=random.Random(seed) if seed is not None else None,
                            fill=fill, ring_out=ring_out)
 
-    # Bass und Keys über write_events (beide mit absoluten Startzeiten)
+    # Bass and keys via write_events (both with absolute start times)
     write_events(os.path.join(build_dir, "bass.mid"), bass_notes, 2, bpm)
     write_events(os.path.join(build_dir, "keys.mid"), keys_notes, 4, bpm)
 
-    # Gitarren über write_events
+    # Guitars via write_events
     write_events(os.path.join(build_dir, "gtr_l.mid"), gtr_l_events, 3, bpm)
     write_events(os.path.join(build_dir, "gtr_r.mid"), gtr_r_events, 3, bpm, time_offset=15)

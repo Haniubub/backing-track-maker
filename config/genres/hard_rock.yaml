@@ -1,17 +1,17 @@
 name: hard_rock
 bpm_range: [120, 160]
 
-# Quellen: online.berklee.edu "Metal Guitar" (Achtel-Riffs, Powerchords),
+# Sources: online.berklee.edu "Metal Guitar" (eighth-note riffs, power chords),
 # guitarmasterclass.net "Forming Heavy Metal Riffs" (Aeolian/Mixolydian)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [40, 52]
 note_range: [40, 59]
 bass_range: [28, 43]
 bass_follow: exact
 bass_velocity_scale: 0.9
 
-# Rhythmik: treibende Achtel, AC/DC-artiger Gallop
+# Rhythm: driving eighths, AC/DC-style gallop
 cells_on_kick:
   downpm: 50
   gallop: 30
@@ -28,10 +28,10 @@ cells_on_snare:
 
 note_len_ratio: 0.6
 
-# Harmonie: I - IV - I - V (Rock-Klassiker)
+# Harmony: I - IV - I - V (rock classic)
 progression: [0, 3, 0, 4]
 chord_boost: 3.0
-pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.7   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 118, up: 85}
@@ -56,8 +56,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_metal_8, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

@@ -1,19 +1,19 @@
 name: black_metal
 bpm_range: [120, 180]
 
-# Quellen: ultimate-guitar.com "Basics Of Black Metal" (Tremolo-Picking,
-# Minor-Skalen, statische/pedale Harmonik, atmosphärisch)
+# Sources: ultimate-guitar.com "Basics Of Black Metal" (Tremolo-Picking,
+# minor scales, static/pedal harmony, atmospheric)
 
-# Stimmung: E Standard
-root_range: [40, 52]   # E2 bis E3
-note_range: [40, 57]   # E2 bis A3
+# Tuning: E standard
+root_range: [40, 52]   # E2 to E3
+note_range: [40, 57]   # E2 to A3
 bass_range: [28, 43]
 bass_follow: exact
 bass_velocity_scale: 0.9
 
-# Rhythmik: Tremolo (Sechzehntel) dominiert, kaum Gallop
+# Rhythm: tremolo (sixteenths) dominates, hardly any gallop
 cells_on_kick:
-  updown: 60          # Tremolo-Picking (16tel)
+  updown: 60          # tremolo picking (16ths)
   downpm: 25
   sustain: 15
 cells_off_kick:
@@ -25,26 +25,26 @@ cells_on_snare:
   downpm: 25
   sustain: 15
 
-note_len_ratio: 0.5         # Tremolo = kurz, aber nicht Palm-Mute
+note_len_ratio: 0.5         # tremolo = short, but not palm mute
 
-# Harmonie: phrygisch (i - bII) – düster, statisch
+# Harmony: Phrygian (i - bII) – dark, static
 progression: [0, 1, 0, 1]
 chord_boost: 2.5
-pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.7   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 110, up: 80}
 velocity_jitter: 8
 timing_jitter_ticks: 3
 
-# Tonhöhen: wenige Stufen, Tremolo liegt auf einzelnen Tönen
+# Pitches: few degrees, tremolo sits on single notes
 stay_weight: 80
 step_weight: 15
 leap_weight: 4
 root_on_downbeat: true
 vocabulary_size: 3
 
-# Voicing: Black Metal nutzt oft Einzeltöne statt Powerchords
+# Voicing: black metal often uses single notes instead of power chords
 powerchord_prob: 0.3
 octave_prob: 0.05
 
@@ -59,8 +59,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_metal_16, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_metal_16, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

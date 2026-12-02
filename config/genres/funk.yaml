@@ -1,17 +1,17 @@
 name: funk
 bpm_range: [90, 120]
 
-# Quellen: Berklee "Funk/Rock and R&B Guitar" (courses.com/berklee-college-of-music),
-# truefire.com "50 Funk Guitar Licks" (16tel-Synkopen, Dorian)
+# Sources: Berklee "Funk/Rock and R&B Guitar" (courses.com/berklee-college-of-music),
+# truefire.com "50 Funk Guitar Licks" (16th syncopation, Dorian)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [40, 55]
 note_range: [40, 62]
 bass_range: [28, 43]
 bass_follow: beat
 bass_velocity_scale: 0.8
 
-# Rhythmik: 16tel-Synkopen ("chicken pick"), Groove auf der Tonika
+# Rhythm: 16th syncopation ("chicken pick"), groove on the tonic
 cells_on_kick:
   updown: 50
   downpm: 30
@@ -25,32 +25,32 @@ cells_on_snare:
   updown: 30
   skank: 20
 
-note_len_ratio: 0.5         # perkussiv, abgedämpft
+note_len_ratio: 0.5         # percussive, muted
 
-# Harmonie: statisch auf der Tonika (Funk-Groove)
+# Harmony: static on the tonic (funk groove)
 progression: [0]
-# Keys-Comping: POOL aus synkopierten Stabs (Funk/Rhodes-Stil) statt
-# Viertel-Arpeggio. beat = Schlagposition (1.5 = "2 und"), dur = Dauer in
-# Schlägen (kurz = Stab), tone = Akkordton (0=Grundton, 1=Terz, 2=Quinte).
-# Der Seed wählt pro Takt eine Figur -> die Keys variieren mit jedem Track
-# und im Song (echtes Comping).
+# Keys comping: POOL of syncopated stabs (funk/Rhodes style) instead of the
+# quarter-note arpeggio. beat = beat position (1.5 = "2 and"), dur = duration in
+# beats (short = stab), tone = chord tone (0=root, 1=third, 2=fifth).
+# The seed picks one figure per bar -> the keys vary with every track
+# and within the song (real comping).
 keys_patterns:
-  - - {beat: 0.0, dur: 0.5, tone: 0}   # Grundton auf 1
-    - {beat: 1.5, dur: 0.5, tone: 1}   # Terz auf "2 und"
-    - {beat: 3.0, dur: 0.5, tone: 2}   # Quinte auf 3
-    - {beat: 3.5, dur: 0.5, tone: 1}   # Terz auf "4 und"
-  - - {beat: 0.0, dur: 0.5, tone: 0}   # Grundton auf 1
-    - {beat: 2.5, dur: 0.5, tone: 2}   # Quinte auf "3 und"
-    - {beat: 3.5, dur: 0.5, tone: 1}   # Terz auf "4 und"
-  - - {beat: 0.5, dur: 0.5, tone: 2}   # Quinte auf "1 und"
-    - {beat: 2.0, dur: 0.5, tone: 0}   # Grundton auf 3
-    - {beat: 3.0, dur: 0.5, tone: 1}   # Terz auf "4"
-    - {beat: 3.5, dur: 0.25, tone: 2}  # kleiner Quinte-Stab
+  - - {beat: 0.0, dur: 0.5, tone: 0}   # root on 1
+    - {beat: 1.5, dur: 0.5, tone: 1}   # third on "2 and"
+    - {beat: 3.0, dur: 0.5, tone: 2}   # fifth on 3
+    - {beat: 3.5, dur: 0.5, tone: 1}   # third on "4 and"
+  - - {beat: 0.0, dur: 0.5, tone: 0}   # root on 1
+    - {beat: 2.5, dur: 0.5, tone: 2}   # fifth on "3 and"
+    - {beat: 3.5, dur: 0.5, tone: 1}   # third on "4 and"
+  - - {beat: 0.5, dur: 0.5, tone: 2}   # fifth on "1 and"
+    - {beat: 2.0, dur: 0.5, tone: 0}   # root on 3
+    - {beat: 3.0, dur: 0.5, tone: 1}   # third on "4"
+    - {beat: 3.5, dur: 0.25, tone: 2}  # small fifth stab
 chord_boost: 2.0
-pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.5   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.85, 1.0, 0.85]
 
-velocity: {down: 95, up: 68}   # Gitarre leiser – Piano/Synth tragen (Hör-Feedback)
+velocity: {down: 95, up: 68}   # guitar quieter – piano/synth carry it (listening feedback)
 velocity_jitter: 6
 timing_jitter_ticks: 3
 

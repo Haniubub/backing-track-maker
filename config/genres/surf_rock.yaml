@@ -1,17 +1,17 @@
 name: surf_rock
 bpm_range: [140, 180]
 
-# Quellen: berklee.edu "Long Live the King of Surf Rock" (Dick Dale, Tremolo-
-# Achtel, Mixolydian)
+# Sources: berklee.edu "Long Live the King of Surf Rock" (Dick Dale, Tremolo-
+# eighths, Mixolydian)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [40, 52]
 note_range: [40, 59]
 bass_range: [28, 43]
 bass_follow: exact
 bass_velocity_scale: 0.85
 
-# Rhythmik: treibende Tremolo-Achtel
+# Rhythm: driving tremolo eighths
 cells_on_kick:
   downpm: 60
   updown: 25
@@ -27,10 +27,10 @@ cells_on_snare:
 
 note_len_ratio: 0.55
 
-# Harmonie: I - IV (Surf-Klassiker)
+# Harmony: I - IV (surf classic)
 progression: [0, 3, 0, 3]
 chord_boost: 3.0
-pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.5   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 112, up: 84}
@@ -55,8 +55,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],            groove: own_metal_8, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],              groove: own_metal_8, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 template: crunch

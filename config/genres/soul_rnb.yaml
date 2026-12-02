@@ -1,17 +1,17 @@
 name: soul_rnb
 bpm_range: [80, 110]
 
-# Quellen: Berklee "Funk/Rock and R&B Guitar" (laid-back Achtel, 7th-Voicings
-# approximiert über die Drittel-Schichtung der Harmonie)
+# Sources: Berklee "Funk/Rock and R&B Guitar" (laid-back eighths, 7th-Voicings
+# approximated via the stacked thirds of the harmony)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [43, 57]
 note_range: [43, 64]
 bass_range: [31, 47]
 bass_follow: beat
 bass_velocity_scale: 0.8
 
-# Rhythmik: laid-back Achtel, weich
+# Rhythm: laid-back eighths, soft
 cells_on_kick:
   downpm: 50
   sustain: 35
@@ -27,10 +27,10 @@ cells_on_snare:
 
 note_len_ratio: 0.9
 
-# Harmonie: I - vi - IV - V (soul-typische Bewegung)
+# Harmony: I - vi - IV - V (typical soul movement)
 progression: [0, 5, 3, 4]
 chord_boost: 2.5
-pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.5   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 104, up: 76}

@@ -1,14 +1,14 @@
 name: thrash
 bpm_range: [160, 220]
 
-# Tonhöhenbereiche (MIDI-Noten), E Standard
+# Pitch ranges (MIDI notes), E standard
 root_range: [40, 52]
 note_range: [40, 57]
 bass_range: [28, 43]
 bass_follow: exact
 bass_velocity_scale: 0.9
 
-# Rhythmik: Gallop-lastig, aggressiv
+# Rhythm: gallop-heavy, aggressive
 cells_on_kick:
   gallop: 40
   downpm: 30
@@ -24,12 +24,12 @@ cells_on_snare:
   gallop: 25
   sustain: 15
 
-note_len_ratio: 0.5         # kurze Palm-Mute-Noten
+note_len_ratio: 0.5         # short palm-mute notes
 
-# Harmonie: phrygisch-dominante Bewegung (I - bII)
+# Harmony: Phrygian dominant movement (I - bII)
 progression: [0, 1, 0, 1]
 chord_boost: 3.0
-pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.7   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 125, up: 95}
@@ -53,8 +53,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, bass, guitar],       groove: own_metal_8, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

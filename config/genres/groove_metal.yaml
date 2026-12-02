@@ -1,14 +1,14 @@
 name: groove_metal
 bpm_range: [90, 130]
 
-# Tonhöhenbereiche (MIDI-Noten), Drop D
+# Pitch ranges (MIDI notes), Drop D
 root_range: [38, 52]
 note_range: [38, 59]
 bass_range: [26, 43]
 bass_follow: exact
 bass_velocity_scale: 0.9
 
-# Rhythmik: Bounce auf der Achtel, downpm-betont
+# Rhythm: bounce on the eighths, downpm-accented
 cells_on_kick:
   downpm: 50
   gallop: 25
@@ -25,10 +25,10 @@ cells_on_snare:
 
 note_len_ratio: 0.6
 
-# Harmonie: I - bII mit mehr Bewegung im Vokabular
+# Harmony: I - bII with more movement in the vocabulary
 progression: [0, 1, 0, 1]
 chord_boost: 3.0
-pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.7   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 115, up: 80}
@@ -52,8 +52,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, bass, guitar],       groove: own_metal_8, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

@@ -1,17 +1,17 @@
 name: blues_shuffle
 bpm_range: [90, 140]
 
-# Quellen: Berklee PULSE "G Aeolian Groove" (pulse.berklee.edu),
-# guitarmusictheory.com (Minor-Pentatonik über Blues/Seventh)
+# Sources: Berklee PULSE "G Aeolian Groove" (pulse.berklee.edu),
+# guitarmusictheory.com (minor pentatonic over blues/seventh chords)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [40, 55]
 note_range: [40, 62]
 bass_range: [28, 43]
 bass_follow: beat
 bass_velocity_scale: 0.8
 
-# Rhythmik: Swing-Achtel (Triolen-Feel)
+# Rhythm: swung eighths (triplet feel)
 cells_on_kick:
   triplet: 60
   downpm: 25
@@ -27,13 +27,13 @@ cells_on_snare:
 
 note_len_ratio: 0.8
 
-# Harmonie: 12-Takt-Blues (I-I-I-I-IV-IV-I-I-V-IV-I-V)
+# Harmony: 12-bar blues (I-I-I-I-IV-IV-I-I-V-IV-I-V)
 progression: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4]
-# Blues-Harmonie = Dominantseptimen auf allen Hauptstufen (I7-IV7-V7).
-# Stufenbasiert: gilt in jedem Modus/Tonart, die konkreten Töne kommen aus der Skala.
+# Blues harmony = dominant sevenths on all primary degrees (I7-IV7-V7).
+# Degree-based: applies in every mode/key, the concrete notes come from the scale.
 chord_qualities: {0: dom7, 3: dom7, 4: dom7}
 chord_boost: 2.5
-pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.5   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 108, up: 78}

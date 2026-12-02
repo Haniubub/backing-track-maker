@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from src.groove_analysis import kick_beats, snare_beats
 
 def test_kick_at_tick_470_rounds_to_beat_1():
-    # Erzeuge eine temporäre MIDI-Datei mit einer Kick bei Tick 470
+    # Create a temporary MIDI file with a kick at tick 470
     import mido
     mid = mido.MidiFile(type=1, ticks_per_beat=480)
     track = mido.MidiTrack()

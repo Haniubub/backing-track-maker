@@ -1,17 +1,17 @@
 name: metalcore
 bpm_range: [120, 180]
 
-# Quellen: ultimate-guitar.com "Writing Good Metalcore Riffs" (die Metalcore-
-# Skala = Harmonic Minor, Breakdowns), online.berklee.edu "Metal Guitar"
+# Sources: ultimate-guitar.com "Writing Good Metalcore Riffs" (the metalcore
+# scale = harmonic minor, breakdowns), online.berklee.edu "Metal Guitar"
 
-# Stimmung: Drop C
-root_range: [36, 48]   # C2 bis C3
+# Tuning: drop C
+root_range: [36, 48]   # C2 to C3
 note_range: [36, 55]
 bass_range: [24, 40]
 bass_follow: exact
 bass_velocity_scale: 0.9
 
-# Rhythmik: Gallop + Breakdown (Sustain auf tiefer Root)
+# Rhythm: gallop + breakdown (sustain on the low root)
 cells_on_kick:
   gallop: 40
   downpm: 30
@@ -29,10 +29,10 @@ cells_on_snare:
 
 note_len_ratio: 0.5
 
-# Harmonie: chromatische bII-Spannung (phrygisch)
+# Harmony: chromatic bII tension (Phrygian)
 progression: [0, 1, 0, 1]
 chord_boost: 3.0
-pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.7   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 120, up: 85}
@@ -57,8 +57,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_doom, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_metal_8, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

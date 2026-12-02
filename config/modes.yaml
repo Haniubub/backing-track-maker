@@ -11,7 +11,7 @@ harmonic_minor:
   boost: 3.0
   stay_on_characteristic: 0.25
   return_to_root: 2.0
-  cadence_degrees: [6]        # Leitton -> 1
+  cadence_degrees: [6]        # leading tone -> 1
 lydian_dominant:
   intervals: [0, 2, 4, 6, 7, 9, 10]
   characteristic: [6, 10]
@@ -25,7 +25,7 @@ hungarian_minor:
   boost: 3.0
   stay_on_characteristic: 0.25
   return_to_root: 2.0
-  cadence_degrees: [6]        # Leitton -> 1
+  cadence_degrees: [6]        # leading tone -> 1
 dorian:
   intervals: [0, 2, 3, 5, 7, 9, 10]
   characteristic: [9]
@@ -56,8 +56,8 @@ mixolydian:
   cadence_degrees: [6]        # b7 -> 1
 ionian:
   intervals: [0, 2, 4, 5, 7, 9, 11]
-  characteristic: [11]        # großer Leitton (maj7)
+  characteristic: [11]        # major leading tone (maj7)
   boost: 2.5
   stay_on_characteristic: 0.25
   return_to_root: 2.0
-  cadence_degrees: [6]        # Leitton -> 1
+  cadence_degrees: [6]        # leading tone -> 1

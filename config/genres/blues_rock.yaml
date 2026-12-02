@@ -1,14 +1,14 @@
 name: blues_rock
 bpm_range: [100, 140]
 
-# Tonhöhenbereiche (MIDI-Noten), E Standard
+# Pitch ranges (MIDI notes), E standard
 root_range: [43, 57]
 note_range: [43, 64]
 bass_range: [31, 48]
 bass_follow: beat
 bass_velocity_scale: 0.85
 
-# Rhythmik: lässig, weniger dicht
+# Rhythm: relaxed, less dense
 cells_on_kick:
   downpm: 60
   sustain: 40
@@ -22,10 +22,10 @@ cells_on_snare:
 
 note_len_ratio: 0.9
 
-# Harmonie: I - IV - I - V (Mixolydisch)
+# Harmony: I - IV - I - V (Mixolydian)
 progression: [0, 3, 0, 4]
 chord_boost: 2.5
-pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.5   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.85, 1.0, 0.85]
 
 velocity: {down: 112, up: 84}
@@ -49,8 +49,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, keys, guitar],       groove: own_ride, progression: [0, 4]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 template: crunch

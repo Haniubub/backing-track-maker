@@ -1,8 +1,8 @@
-"""Render-Smoke-Test: ruft REAPER auf und prüft, dass die WAV Ton enthält.
+"""Render smoke test: calls REAPER and checks that the WAV contains sound.
 
-Läuft nur, wenn REAPER verfügbar ist (REAPER_PATH gesetzt oder 'reaper' im
-PATH). Damit fällt eine Regression im Render-Aufruf auf, statt unbemerkt
-zu bleiben – die 64 reinen Logik-Tests decken REAPER nämlich nicht ab.
+Only runs when REAPER is available (REAPER_PATH set or 'reaper' on the
+PATH). That way a regression in the render call shows up instead of going
+unnoticed – the pure logic tests do not cover REAPER.
 """
 import os
 import shutil
@@ -27,7 +27,7 @@ pytestmark = [
     pytest.mark.smoke,
     pytest.mark.skipif(
         not _reaper_available(),
-        reason="REAPER nicht verfügbar (REAPER_PATH nicht gesetzt / reaper nicht im PATH)",
+        reason="REAPER not available (REAPER_PATH not set / reaper not on PATH)",
     ),
 ]
 
@@ -45,7 +45,7 @@ def _mean_volume_db(wav_path: str):
 
 
 def test_render_produces_audible_audio():
-    """Ein 4-Takte-Track muss als nicht-stille WAV gerendert werden."""
+    """A 4-bar track must be rendered as a non-silent WAV."""
     genre = genres.load_genre("metal_mid")
     genre["arrangement"] = [
         {"name": "main", "bars": 4,
@@ -61,7 +61,7 @@ def test_render_produces_audible_audio():
     try:
         mean = _mean_volume_db(wav)
         assert mean is not None, "volumedetect lieferte keinen mean_volume-Wert"
-        assert mean > -60.0, f"WAV scheint still (mean_volume={mean} dB)"
+        assert mean > -60.0, f"WAV seems silent (mean_volume={mean} dB)"
     finally:
         if os.path.isfile(wav):
             os.remove(wav)

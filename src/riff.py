@@ -12,13 +12,13 @@ from . import harmony as harmony_mod
 def _build_weights(states, root_midi, characteristic_pitches,
                    stay_w, step_w, leap_w,
                    stay_on_char, boost, return_to_root):
-    """Baut die Übergangsgewichte der Tonhöhen-Kette.
+    """Builds the transition weights of the pitch chain.
 
-    Regel 0: Tritonus-Sprünge (exakt 6 Halbtöne) sind verboten -
-             sie zerstören das modale Gefühl (Gewicht wird auf 0 gesetzt).
-    Regel 1: Übergang zu charakteristischen Stufen wird boostet, das
-             Verweilen auf einer charakteristischen Stufe abgewertet,
-             Rückkehr zum Grundton von dort boostet.
+    Rule 0: tritone leaps (exactly 6 semitones) are forbidden -
+             they destroy the modal feel (weight is set to 0).
+    Rule 1: transitions to characteristic degrees are boosted,
+             staying on a characteristic degree is devalued,
+             returning to the root from there is boosted.
     """
     weights = {}
     for i, from_note in enumerate(states):
@@ -29,10 +29,10 @@ def _build_weights(states, root_midi, characteristic_pitches,
                 w = step_w
             else:
                 w = leap_w
-            # Regel 0: Tritonus-Sprung verbieten
+            # Rule 0: forbid tritone leaps
             if i != j and abs(from_note - to_note) == 6:
                 w = 0.0
-            # Regel 1: charakteristische Stufen
+            # Rule 1: characteristic degrees
             if from_note == to_note and from_note in characteristic_pitches:
                 w *= stay_on_char
             elif to_note in characteristic_pitches:
@@ -44,10 +44,10 @@ def _build_weights(states, root_midi, characteristic_pitches,
 
 
 def _couple_chain(chain, chord_set, coupling, chord_boost, up_boost_max):
-    """Kette für einen Anschlag: interpoliert zwischen Akkordton-Betonung
-    (coupling 0.0 = entkoppelt) und Durchgangston-Betonung (coupling 1.0 =
-    starre Kopplung). Die Regel (down->Akkordton, up->Durchgangston) ist
-    modal und steht hier im Code; das Genre dosiert nur die Stärke.
+    """Chain for one stroke: interpolates between chord-tone emphasis
+    (coupling 0.0 = decoupled) and passing-tone emphasis (coupling 1.0 =
+    rigid coupling). The rule (down -> chord tone, up -> passing tone) is
+    modal and lives here in code; the genre only sets its strength.
     """
     new_weights = {}
     for (frm, to), w in chain.weights.items():
@@ -55,14 +55,14 @@ def _couple_chain(chain, chord_set, coupling, chord_boost, up_boost_max):
             w_base = w
             w_coupled = w
         elif to in chord_set:
-            # Akkordton: betont bei coupling 0, neutral bei coupling 1
+            # chord tone: emphasized at coupling 0, neutral at coupling 1
             w_base = w * chord_boost
             w_coupled = w * 1.0
         else:
-            # Durchgangston: neutral bei coupling 0, betont bei coupling 1
+            # passing tone: neutral at coupling 0, emphasized at coupling 1
             w_base = w * 1.0
             w_coupled = w * up_boost_max
-        # lineare Interpolation der Gewichte (nicht der Faktoren)
+        # linear interpolation of the weights (not of the factors)
         new_weights[(frm, to)] = w_base * (1.0 - coupling) + w_coupled * coupling
     return MarkovChain(chain.states, new_weights, chain.temperature)
 
@@ -76,10 +76,10 @@ def generate_riff(mode: str,
                   seed: int,
                   ticks_per_beat: int = 480,
                   snare_beats: Set[int] = None) -> List[NoteEvent]:
-    """Erzeugt einen Riff als Liste von NoteEvent."""
+    """Builds a riff as a list of NoteEvent."""
     rng = random.Random(seed)
 
-    # 1. Tonhöhen-Kette aus MODES bauen
+    # 1. Build the pitch chain from MODES
     scale = MODES[mode]
     root_midi = note_name_to_midi(root)
 
@@ -89,14 +89,14 @@ def generate_riff(mode: str,
 
     states = [root_midi + interval for interval in scale]
 
-    # charakteristische Stufen laden
+    # load the characteristic degrees
     mode_data = load_mode(mode)
     characteristic = mode_data["characteristic"]
     characteristic_pitches = [root_midi + interval for interval in characteristic]
     boost = mode_data["boost"]
     stay_on_char = mode_data["stay_on_characteristic"]
     return_to_root = mode_data["return_to_root"]
-    # Kadenz-Anlauf: modusspezifische Stufe, die zum Grundton zurückführt
+    # Cadence approach: mode-specific degree that leads back to the root
     cadence_lead = root_midi + scale[mode_data["cadence_degrees"][0]]
 
     weights = _build_weights(states, root_midi, characteristic_pitches,
@@ -105,19 +105,19 @@ def generate_riff(mode: str,
 
     chain = MarkovChain(states, weights, temperature=0.0)
 
-    # 2. Vokabular einschränken
+    # 2. Restrict the vocabulary
     vocab_size = genre["vocabulary_size"]
-    # mindestens Grundton + eine charakteristische Stufe
+    # at least root + one characteristic degree
     min_vocab = 2
     if vocab_size < min_vocab:
         vocab_size = min_vocab
 
     allowed = {root_midi, cadence_lead}
-    # deterministisch eine charakteristische Stufe wählen (Variablen oben geladen)
+    # pick one characteristic degree deterministically (variables loaded above)
     chosen_char = rng.choice(characteristic_pitches)
     allowed.add(chosen_char)
 
-    # restliche Kandidaten
+    # remaining candidates
     candidates = [n for n in states if n not in allowed]
     rng.shuffle(candidates)
     remaining = vocab_size - len(allowed)
@@ -125,7 +125,7 @@ def generate_riff(mode: str,
         allowed.add(n)
     chain = chain.restrict(allowed)
 
-    # Harmonie-Einstellungen für die Motiv-Erzeugung
+    # Harmony settings for motif generation
     harmony_settings = {
         "progression": genre.get("progression", [0]),
         "chord_boost": genre.get("chord_boost", 3.0),
@@ -137,7 +137,7 @@ def generate_riff(mode: str,
         "chord_qualities": genre.get("chord_qualities", {}),
     }
 
-    # 3. Motiv erzeugen
+    # 3. Generate the motif
     motif_bars = genre["motif_bars"]
     motif_events = _generate_motif(
         chain=chain,
@@ -153,18 +153,18 @@ def generate_riff(mode: str,
         harmony=harmony_settings,
     )
 
-    # 3b. Jitter auf das Motiv anwenden (nur einmal, vor dem Kopieren)
+    # 3b. Apply jitter to the motif (only once, before copying)
     motif_events = _apply_jitter(motif_events, genre, rng)
 
-    # 3c. Voicing auf das Motiv anwenden (vor dem Kopieren)
+    # 3c. Apply voicing to the motif (before copying)
     motif_events = _apply_voicing(motif_events, genre, scale, root_midi, rng, instrument)
 
-    # 4. Motiv wiederholen bis bars gefüllt
+    # 4. Repeat the motif until the bars are filled
     events = []
     for bar_start in range(0, bars, motif_bars):
-        offset = bar_start * 4 * ticks_per_beat   # Verschiebung in Ticks
+        offset = bar_start * 4 * ticks_per_beat   # shift in ticks
         if bar_start + motif_bars < bars:
-            # Normale Wiederholung: verschiebe alle Events
+            # Normal repetition: shift all events
             for ev in motif_events:
                 events.append(NoteEvent(
                     start=ev.start + offset,
@@ -173,7 +173,7 @@ def generate_riff(mode: str,
                     velocity=ev.velocity
                 ))
         else:
-            # Letzte Wiederholung – evtl. variieren
+            # Last repetition – possibly varied
             if rng.random() < genre["variation_prob"]:
                 last_bar_events = _generate_motif(
                     chain=chain,
@@ -188,9 +188,9 @@ def generate_riff(mode: str,
                     snare_beats=snare_beats,
                     harmony=harmony_settings,
                 )
-                # Jitter auch auf das variierte Motiv anwenden
+                # Apply jitter to the varied motif as well
                 last_bar_events = _apply_jitter(last_bar_events, genre, rng)
-                # Voicing auch auf das variierte Motiv anwenden
+                # Apply voicing to the varied motif as well
                 last_bar_events = _apply_voicing(last_bar_events, genre, scale, root_midi, rng, instrument)
                 for ev in last_bar_events:
                     events.append(NoteEvent(
@@ -200,7 +200,7 @@ def generate_riff(mode: str,
                         velocity=ev.velocity
                     ))
             else:
-                # Keine Variation: gleiches Motiv, aber verschoben
+                # No variation: same motif, just shifted
                 for ev in motif_events:
                     events.append(NoteEvent(
                         start=ev.start + offset,
@@ -209,19 +209,19 @@ def generate_riff(mode: str,
                         velocity=ev.velocity
                     ))
 
-    # 5b. Motive an die Akkord-Qualitäten angleichen: In Takten, deren
-    # Stufe eine chord_quality hat (im Blues alle drei Hauptstufen), wandert
-    # jede Motiv-Tonhöhe zum nächsten Akkordton (Gleichstand abwärts) –
-    # die klassische Blues-Bewegung C# -> C, G -> G#. Die Gitarre spielt in
-    # diesen Takten nur Akkordtöne und reibt daher nie gegen die Keys
-    # (Akkordtöne liegen untereinander >= 2 Halbtöne auseinander).
-    # Ohne chord_qualities (alle anderen Genres) unverändert (neutral).
+    # 5b. Align motifs with the chord qualities: in bars whose
+    # degree has a chord_quality (all three primary degrees in the blues),
+    # every motif pitch moves to the nearest chord tone (ties go down) –
+    # the classic blues movement C# -> C, G -> G#. In these bars the guitar
+    # plays only chord tones and therefore never rubs against the keys
+    # (chord tones are >= 2 semitones apart from each other).
+    # Without chord_qualities (all other genres) unchanged (neutral).
     events = _snap_quality_bars(
         events, genre.get("progression", [0]), scale, root_midi,
         genre.get("chord_qualities", {}), ticks_per_beat)
 
-    # 6. Tonhöhen in Instrumentenumfang falten
-    # Grundtöne in den Grundtonbereich, Quinten in den Notenbereich
+    # 6. Fold pitches into the instrument range
+    # roots into the root range, fifths into the note range
     low, high = genre["note_range"]
     events = [
         NoteEvent(
@@ -233,7 +233,7 @@ def generate_riff(mode: str,
         for ev in events
     ]
 
-    # 7. Events auf die Track-Länge begrenzen (Timing-Jitter darf nicht hinausragen)
+    # 7. Limit events to the track length (timing jitter must not stick out)
     total_ticks = bars * 4 * ticks_per_beat
     clamped = []
     for ev in events:
@@ -246,12 +246,12 @@ def generate_riff(mode: str,
 
 def _snap_quality_bars(events, progression, scale, root_midi,
                        qualities, ticks_per_beat):
-    """Gleicht Motive in Takten mit chord_quality an den Akkord an.
+    """Aligns motifs in bars with a chord_quality to the chord.
 
-    Regel: Hat die Stufe des Takts eine Qualität (z.B. dom7), wird jede
-    Tonhöhe, deren Tonhöhenklasse kein Akkordton ist, zum nächsten
-    Akkordton geführt (zirkulärer Halbtonabstand, Gleichstand abwärts).
-    Deterministische reine Funktion – kein Zufall.
+    Rule: if the bar's degree has a quality (e.g. dom7), every
+    pitch whose pitch class is not a chord tone is moved to the nearest
+    chord tone (circular semitone distance, ties go down).
+    Deterministic pure function – no randomness.
     """
     if not qualities:
         return events
@@ -268,7 +268,7 @@ def _snap_quality_bars(events, progression, scale, root_midi,
         if pc in chord_pcs:
             snapped.append(ev)
             continue
-        # nächster Akkordton: kleinster zirkulärer Abstand, Gleichstand abwärts
+        # nearest chord tone: smallest circular distance, ties go down
         best_delta = None
         best_dist = None
         best_is_down = False
@@ -288,12 +288,12 @@ def _snap_quality_bars(events, progression, scale, root_midi,
 
 
 def _snap_pitch(states, pitch):
-    """Führt eine Tonhöhe in die Zustandsmenge einer Kette zurück.
+    """Brings a pitch back into the state set of a chain.
 
-    Nötig, wenn der letzte Anschlag ein taktweiser Akkordton außerhalb
-    des Vokabulars war (z.B. G# über der V7) und die nächste Kette diesen
-    Zustand nicht mehr kennt: Auflösung in den nächstgelegenen Zustand
-    (deterministisch, bei Gleichstand der tiefere).
+    Needed when the last stroke was a per-bar chord tone outside
+    the vocabulary (e.g. G# over the V7) and the next chain no longer knows
+    this state: resolve to the nearest state
+    (deterministic, the lower one on a tie).
     """
     if pitch in states:
         return pitch
@@ -308,39 +308,39 @@ def _generate_motif(chain, root_midi, bars, genre, kick_beats,
     prev_pitch = None
     contour_bias = harmony.get("contour_bias", 0.0)
     for bar in range(bars):
-        # Akkordtöne des Takts: Melodie wird auf den aktuellen Akkord ausgerichtet
+        # Chord tones of the bar: the melody is aligned with the current chord
         degree = harmony_mod.progression_degree(harmony["progression"], bar)
         qualities = harmony.get("chord_qualities", {})
         chord_pitches = harmony_mod.chord_tones(scale, degree, root_midi,
                                                 qualities)
         chord_set = set(chord_pitches)
 
-        # Akkordtöne außerhalb des Vokabulars (chromatische Septimen/Terzen,
-        # aber auch herausgefallene Skalentöne) werden pro Takt erreichbar:
-        # Sprung hin (leap x chord_boost), Schritt zurück (step). Damit kann
-        # die Melodie z.B. über der V7 die große Terz G# treffen, statt
-        # gegen das G der Keys zu reiben.
+        # Chord tones outside the vocabulary (chromatic sevenths/thirds,
+        # but also scale tones that dropped out) become reachable per bar:
+        # leap there (leap x chord_boost), step back (step). This lets
+        # the melody hit the major third G# over the V7, for example, instead
+        # of rubbing against the G of the keys.
         extension = [p for p in chord_pitches if p not in set(chain.states)]
         bar_base = chain.with_chord_extension(
             extension, genre["leap_weight"], genre["step_weight"])
 
-        # Rhythmus-Tonhöhen-Kopplung: betonte Anschläge (down) ziehen
-        # Akkordtöne/Grundton an, unbetonte (up) ziehen Durchgangstöne
-        # (Nicht-Akkordtöne) an. So sagt der Akzent etwas über die Tonhöhe aus.
+        # Rhythm-pitch coupling: accented strokes (down) pull toward
+        # chord tones/root, unaccented ones (up) pull toward passing tones
+        # (non-chord tones). That way the accent says something about the pitch.
         coupling = harmony.get("pitch_accent_coupling", 0.0)
         bar_chain_down = bar_base.with_chord_boost(chord_set, harmony["chord_boost"])
         bar_chain_up = _couple_chain(bar_base, chord_set, coupling,
                                      harmony["chord_boost"], 4.0)
 
-        # Variable Schrittweite: Zellen mit expliziter Notenlaenge (hold2/hold4)
-        # belegen mehrere Schlaee; der Loop rueckt um deren Umfang weiter.
+        # Variable step size: cells with an explicit note length (hold2/hold4)
+        # occupy several beats; the loop advances by their span.
         beat = 0
         while beat < 4:
             beat_index = bar * 4 + beat
             is_cadence = (beat == 3 and bar == bars - 1)
 
             if is_cadence:
-                # Kadenz: fester Anlauf-Ton, damit die Wiederholung als Rückkehr wirkt
+                # Cadence: fixed approach note so that the repetition feels like a return
                 cell_name = harmony["cadence_cell"]
             elif beat_index in kick_beats:
                 cell_weights = genre["cells_on_kick"]
@@ -349,9 +349,9 @@ def _generate_motif(chain, root_midi, bars, genre, kick_beats,
             else:
                 cell_weights = genre["cells_off_kick"]
             if not is_cadence:
-                # Taktgrenzen-Filter: Nur Zellen, deren Umfang in den Takt passt
-                # (keine Noten ueber die Taktgrenze - sonst kollidiert eine
-                # Haltenote beim Kopieren mit sich selbst).
+                # Bar-boundary filter: only cells whose span fits in the bar
+                # (no notes across the bar line - otherwise a held note
+                # collides with itself when copied).
                 fitted = {k: v for k, v in cell_weights.items()
                           if beat + cell_span(k) <= 4
                           and (cell_span(k) == 1 or beat in (0, 2))}
@@ -363,14 +363,14 @@ def _generate_motif(chain, root_midi, bars, genre, kick_beats,
             beat_start = (bar * 4 + beat) * ticks_per_beat
             cell_evs = cell_events(cell_name, beat_start, ticks_per_beat,
                                    genre["note_len_ratio"])
-            # Betonungsprofil: Schlag 1 und 3 akzentuiert, 2 und 4 leichter
+            # Accent profile: beats 1 and 3 accented, 2 and 4 lighter
             beat_velocity = genre.get("beat_velocity", [1.0, 1.0, 1.0, 1.0])
             for start, duration, stroke in cell_evs:
-                # Tonhöhe pro Anschlag, gekoppelt an den Betonungs-Typ
+                # Pitch per stroke, coupled to the accent type
                 if (genre["root_on_downbeat"] and beat == 0
                         and stroke == "down" and start == beat_start):
                     pitch = root_midi
-                    prev_pitch = None  # Taktbeginn setzt die Kontur zurück
+                    prev_pitch = None  # the start of a bar resets the contour
                 elif is_cadence:
                     cadence_chain = chain.with_chord_boost(
                         {harmony["cadence_lead"]}, harmony["cadence_boost"])
@@ -380,8 +380,8 @@ def _generate_motif(chain, root_midi, bars, genre, kick_beats,
                     current_pitch = pitch
                 else:
                     chain_use = bar_chain_down if stroke == "down" else bar_chain_up
-                    # Kontur-Bigramm: Richtung des letzten Schritts moduliert
-                    # die nächste Tonwahl (Bögen/Läufe statt isolierter Sprünge).
+                    # Contour bigram: the direction of the last step modulates
+                    # the next pitch choice (arches/runs instead of isolated leaps).
                     if contour_bias != 0.0 and prev_pitch is not None:
                         direction = (1 if current_pitch > prev_pitch
                                      else (-1 if current_pitch < prev_pitch else 0))
@@ -445,19 +445,19 @@ def _apply_jitter(events, genre, rng):
             pitch=ev.pitch,
             velocity=vel,
         ))
-    # Nach Start sortieren
+    # Sort by start
     result.sort(key=lambda e: e.start)
-    # Überlappungen bei gleicher Tonhöhe auflösen
+    # Resolve overlaps at the same pitch
     for i in range(len(result) - 1):
         cur = result[i]
         nxt = result[i + 1]
         if cur.pitch == nxt.pitch:
-            # Dauer des früheren so kürzen, dass sie spätestens beim Start des nächsten endet
+            # Shorten the earlier one so that it ends at the latest when the next one starts
             max_duration = nxt.start - cur.start
             if max_duration < 1:
                 max_duration = 1
             if cur.duration > max_duration:
-                # Ersetze cur durch ein neues NoteEvent mit gekürzter Dauer
+                # Replace cur with a new NoteEvent with the shortened duration
                 result[i] = NoteEvent(
                     start=cur.start,
                     duration=max_duration,

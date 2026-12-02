@@ -1,5 +1,5 @@
-# Eigene Drum-Grooves (1 Takt, 4/4) – generiert mit src/groove_builder.py
-# Regenerieren: python -m src.groove_builder
+# Original drum grooves (1 bar, 4/4) – generated with src/groove_builder.py
+# Regenerate: python -m src.groove_builder
 own_metal_8:
   name: Metal 8th Hi-Hat
   tempo_range: [80, 180]

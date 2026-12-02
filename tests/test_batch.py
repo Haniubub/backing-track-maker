@@ -1,4 +1,4 @@
-"""Tests für die Batch-Filterung (ohne REAPER – reine Auswahl-Logik)."""
+"""Tests for batch filtering (without REAPER – pure selection logic)."""
 import sys
 import os
 
@@ -19,7 +19,7 @@ def test_no_filter_returns_all():
 
 
 def test_filter_matches_substring():
-    # "blues" matcht blues_rock UND blues_shuffle – schneller Einzel-/Hörtest
+    # "blues" matches blues_rock AND blues_shuffle – quick single/listening test
     assert select_cases(CASES, ["blues"]) == [
         {"genre": "blues_rock"}, {"genre": "blues_shuffle"}]
 
@@ -33,7 +33,7 @@ def test_filter_no_match_returns_empty():
 
 
 def test_parse_args_seed_override():
-    # --seed N übersteuert den Testfall-Seed (andere Interpretation)
+    # --seed N overrides the test case seed (a different interpretation)
     assert parse_args(["blues", "--seed", "55"]) == (["blues"], 55, None)
     assert parse_args(["--seed=7", "funk"]) == (["funk"], 7, None)
     assert parse_args([]) == ([], None, None)
@@ -41,6 +41,6 @@ def test_parse_args_seed_override():
 
 
 def test_parse_args_ending():
-    # --ending taper|fill steuert die Schluss-Konvention (A/B-Hörtest)
+    # --ending taper|fill controls the ending convention (A/B listening test)
     assert parse_args(["metal_mid", "--ending", "fill"]) == (["metal_mid"], None, "fill")
     assert parse_args(["metal_mid", "--ending", "taper"]) == (["metal_mid"], None, "taper")

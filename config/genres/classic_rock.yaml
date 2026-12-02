@@ -1,17 +1,17 @@
 name: classic_rock
 bpm_range: [90, 140]
 
-# Quellen: guitarmusictheory.com (Minor-Pentatonik über Blues/Seventh),
+# Sources: guitarmusictheory.com (minor pentatonic over blues/seventh chords),
 # guitarwiz.app "Most Common Chord Progressions" (I-IV-V)
 
-# Stimmung: E Standard
-root_range: [40, 55]   # E2 bis G3
-note_range: [40, 62]   # E2 bis D4
+# Tuning: E standard
+root_range: [40, 55]   # E2 to G3
+note_range: [40, 62]   # E2 to D4
 bass_range: [28, 43]
 bass_follow: beat
 bass_velocity_scale: 0.85
 
-# Rhythmik: gerade Achtel, Blues-basiert, weniger dicht
+# Rhythm: straight eighths, blues-based, less dense
 cells_on_kick:
   downpm: 55
   sustain: 30
@@ -25,12 +25,12 @@ cells_on_snare:
   sustain: 25
   updown: 15
 
-note_len_ratio: 0.8         # länger, bluesig
+note_len_ratio: 0.8         # longer, bluesy
 
-# Harmonie: I - IV - I - V (Mixolydisch)
+# Harmony: I - IV - I - V (Mixolydian)
 progression: [0, 3, 0, 4]
 chord_boost: 2.5
-pitch_accent_coupling: 0.5   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.5   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.85, 1.0, 0.85]
 
 velocity: {down: 110, up: 80}
@@ -55,8 +55,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_ride, progression: [0, 4]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 template: crunch

@@ -17,5 +17,5 @@ packages = ["src"]
 
 [tool.pytest.ini_options]
 markers = [
-    "smoke: Render-Smoke-Test, der REAPER aufruft (nur im User-Terminal ausführen)",
+    "smoke: render smoke test that calls REAPER (run only in a local terminal)",
 ]

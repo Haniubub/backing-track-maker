@@ -34,7 +34,7 @@ def test_all_genre_files_load():
 
 def test_template_default_and_validation():
     data = load_genre("metal_mid")
-    assert data.get("template", "metal") == "metal"  # Default ohne Feld
+    assert data.get("template", "metal") == "metal"  # default without the field
     import pytest
     name = "test_bad_template"
     base = {
@@ -60,8 +60,8 @@ def test_template_default_and_validation():
 
 
 def test_guitar_mode_rejects_unimplemented():
-    # Schritt 1: nur "riff" erlaubt. boom_chick ist noch nicht implementiert ->
-    # klarer Fehler statt stilles Nichts (sonst traegt man es ein und nichts passiert).
+    # Step 1: only "riff" allowed. boom_chick is not implemented yet ->
+    # a clear error instead of silent nothing (otherwise you enter it and nothing happens).
     import pytest
     name = "test_guitar_mode"
     base = {
@@ -84,7 +84,7 @@ def test_guitar_mode_rejects_unimplemented():
             load_genre(name)
     finally:
         _remove_genre(name)
-    # "riff" bleibt erlaubt (Neutral)
+    # "riff" stays allowed (neutral)
     base["guitar_mode"] = "riff"
     _write_genre(name, base)
     try:
@@ -117,7 +117,7 @@ def test_chord_qualities_validation():
     finally:
         _remove_genre(name)
 
-    # Stufen außerhalb 0..6 -> Fehler
+    # Degrees outside 0..6 -> error
     base["chord_qualities"] = {7: "dom7"}
     _write_genre(name, base)
     try:
@@ -126,7 +126,7 @@ def test_chord_qualities_validation():
     finally:
         _remove_genre(name)
 
-    # Unbekannte Qualität -> Fehler
+    # Unknown quality -> error
     base["chord_qualities"] = {4: "maj13"}
     _write_genre(name, base)
     try:

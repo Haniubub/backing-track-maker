@@ -196,7 +196,7 @@ testable (max voice-leading step <= X) and genre-dosable.
 2. **Keys voice leading** – smooth chord-tone movement between chords,
    density per section. Concrete, testable, solves the keys niche.
 3. **Phrase-level arch contour** – subtle, since the soloist owns the arch.
-4. **n-Grammes** – the IDyOM short-term model; combine with surprisal
+4. **n-grams** – the IDyOM short-term model; combine with surprisal
    measurement if we want to quantify "how surprising" a riff is.
 5. **1/f diagnostics** – test that pitch series have long-range
    correlations (catch pure-random regressions).

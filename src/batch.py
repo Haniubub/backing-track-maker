@@ -13,12 +13,12 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def parse_args(argv):
-    """Trennt Genre-Filter von Optionen.
+    """Separates genre filters from options.
 
-    Rückgabe: (filters, seed_override, ending). Genre-Filter sind Teilstreicher
-    (z.B. "blues"), --seed N übersteuert den Testfall-Seed (andere
-    Interpretation), --ending taper|fill wählt die Schluss-Konvention
-    (Ausduennung vs. doppelter Fill) fuer einen A/B-Hörtest.
+    Returns: (filters, seed_override, ending). Genre filters are substrings
+    (e.g. "blues"), --seed N overrides the test case seed (a different
+    interpretation), --ending taper|fill selects the ending convention
+    (thinning out vs. double fill) for an A/B listening test.
     """
     filters = []
     seed_override = None
@@ -28,7 +28,7 @@ def parse_args(argv):
         a = argv[i]
         if a == "--seed":
             if i + 1 >= len(argv):
-                raise SystemExit("--seed braucht einen Wert, z.B. --seed 55")
+                raise SystemExit("--seed needs a value, e.g. --seed 55")
             seed_override = int(argv[i + 1])
             i += 2
         elif a.startswith("--seed="):
@@ -36,10 +36,10 @@ def parse_args(argv):
             i += 1
         elif a == "--ending":
             if i + 1 >= len(argv):
-                raise SystemExit("--ending braucht taper oder fill")
+                raise SystemExit("--ending needs taper or fill")
             ending = argv[i + 1]
             if ending not in ("taper", "fill"):
-                raise SystemExit("--ending muss 'taper' oder 'fill' sein")
+                raise SystemExit("--ending must be 'taper' or 'fill'")
             i += 2
         else:
             filters.append(a)
@@ -48,11 +48,11 @@ def parse_args(argv):
 
 
 def select_cases(cases, filters):
-    """Filtert Testfälle nach Genre-Teilstrings (schneller Einzel-Hörtest).
+    """Filters test cases by genre substrings (quick single listening test).
 
-    Ohne Filter: alle Fälle (Produktionslauf). Mit Filtern: nur Fälle,
-    deren Genre einen der Filter enthält (z.B. "blues" matcht
-    blues_rock und blues_shuffle).
+    Without filters: all cases (production run). With filters: only cases
+    whose genre contains one of the filters (e.g. "blues" matches
+    blues_rock and blues_shuffle).
     """
     if not filters:
         return cases
@@ -71,9 +71,9 @@ def main():
     if filters and not cases:
         available = sorted({c.get("genre", "?") for c in all_cases})
         raise SystemExit(
-            f"Kein Fall passt zu {filters} – verfügbare Genres: {', '.join(available)}")
+            f"No case matches {filters} – available genres: {', '.join(available)}")
     if filters:
-        msg = f"Filter {filters}: {len(cases)} Fall/Fälle -> {[c.get('genre') for c in cases]}"
+        msg = f"Filter {filters}: {len(cases)} case(s) -> {[c.get('genre') for c in cases]}"
         if seed_override is not None:
             msg += f" (Seed-Override {seed_override})"
         print(msg)
@@ -87,15 +87,15 @@ def main():
         seed = seed_override if seed_override is not None else case.get("seed", 42)
 
         base_track_id = case.get("track_id") or f"{root}_{bpm}_{mode}_{genre_name}".replace("#", "s")
-        # Bei Seed-Override eigenen Namen, damit sich Varianten nicht überschreiben
+        # With a seed override, use a separate name so variants do not overwrite each other
         track_id = base_track_id if seed_override is None else f"{base_track_id}_s{seed_override}"
 
-        # Lade Genre; keys_voicing kann pro Testfall überschrieben werden (A/B-Test)
+        # Load the genre; keys_voicing can be overridden per test case (A/B test)
         genre = genres.load_genre(genre_name)
         genre["keys_voicing"] = case.get("keys_voicing", genre.get("keys_voicing", "triad"))
 
-        # Schluss-Konvention fuer den A/B-Hörtest: Taper (Ausduennung) vs.
-        # doppelter Fill (Betonung). Naehrt die track_id mit dem Varianten-Namen.
+        # Ending convention for the A/B listening test: taper (thinning out) vs.
+        # double fill (emphasis). Extends the track_id with the variant name.
         if ending == "fill":
             genre["outro_taper_bars"] = 0
             genre["outro_fill_bars"] = 2
@@ -104,11 +104,11 @@ def main():
             genre["outro_fill_bars"] = 1
             base_track_id = f"{base_track_id}_taper"
 
-        # Songform über arrange.build_track erzeugen (Mode aus dem Testfall)
+        # Build the song structure via arrange.build_track (mode from the test case)
         track = arrange.build_track(genre, mode, root, seed,
                                     os.path.join(PROJECT_ROOT, "grooves"), bpm=bpm)
 
-        # MIDI-Dateien schreiben (Groove-Segmente + Spuren)
+        # Write MIDI files (groove segments + tracks)
         midi_out.write_track_files(
             track_id,
             track["groove_segments"],
@@ -142,8 +142,8 @@ def main():
             "file": f"{track_id}.wav",
         })
 
-    # Katalog-Manifest nur beim Produktionslauf (ohne Filter) schreiben –
-    # ein Einzel-Hörtest soll das Manifest der 27er-Matrix nicht überschreiben.
+    # Write the catalog manifest only in a production run (without filters) –
+    # a single listening test must not overwrite the manifest of the 27-track matrix.
     if not filters:
         out_dir = os.path.join(PROJECT_ROOT, "out")
         os.makedirs(out_dir, exist_ok=True)

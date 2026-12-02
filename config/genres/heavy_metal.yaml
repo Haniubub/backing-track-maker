@@ -1,17 +1,17 @@
 name: heavy_metal
 bpm_range: [120, 180]
 
-# Quellen: online.berklee.edu "Metal Guitar" (Gallop-Riffs, Twin-Lead,
-# Aeolian/Harmonic Minor)
+# Sources: online.berklee.edu "Metal Guitar" (gallop riffs, twin lead,
+# Aeolian/harmonic minor)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [40, 52]
 note_range: [40, 59]
 bass_range: [28, 43]
 bass_follow: exact
 bass_velocity_scale: 0.9
 
-# Rhythmik: Iron-Maiden-artiger Gallop, Achtel
+# Rhythm: Iron Maiden-style gallop, eighths
 cells_on_kick:
   gallop: 45
   downpm: 35
@@ -28,10 +28,10 @@ cells_on_snare:
 
 note_len_ratio: 0.6
 
-# Harmonie: i - VI - III - VII (äolisch, episch)
+# Harmony: i - VI - III - VII (Aeolian, epic)
 progression: [0, 5, 2, 6]
 chord_boost: 3.0
-pitch_accent_coupling: 0.7   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.7   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 118, up: 86}
@@ -56,8 +56,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_metal_8, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_ride, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

@@ -10,13 +10,13 @@ BARS = 16
 
 def rewrite_template(content: str, bpm: float, total_bars: int,
                      build_dir: str) -> str:
-    """Ersetzt TEMPO, LENGTH, RENDER_FILE und alle Datei-Referenzen im RPP-Template.
+    """Replaces TEMPO, LENGTH, RENDER_FILE and all file references in the RPP template.
 
-    Die Datei-Referenzen eines Items (NAME, FILE, ORIGINAL_FILENAME) werden
-    konsistent auf build/current/<track_name>.mid umgeschrieben, damit REAPER
-    die MIDI-Quellen findet und keine Items als offline markiert.
+    The file references of an item (NAME, FILE, ORIGINAL_FILENAME) are
+    rewritten consistently to build/current/<track_name>.mid so that REAPER
+    finds the MIDI sources and does not mark any items as offline.
     """
-    # Tempo ersetzen (Einrückung erhalten)
+    # Replace the tempo (keep the indentation)
     content = re.sub(
         r'^(\s*)TEMPO\s+[\d.]+',
         rf'\1TEMPO {bpm}',
@@ -25,8 +25,8 @@ def rewrite_template(content: str, bpm: float, total_bars: int,
         flags=re.MULTILINE
     )
 
-    # Render-Ziel in den Build-Ordner legen, damit das Template keinen
-    # rechnerspezifischen Pfad enthalten muss
+    # Put the render target in the build folder so that the template
+    # does not have to contain a machine-specific path
     content = re.sub(
         r'^(\s*)RENDER_FILE\s+"[^"]*"',
         lambda m: f'{m.group(1)}RENDER_FILE "{os.path.join(build_dir, "rendered.wav")}"',
@@ -35,7 +35,7 @@ def rewrite_template(content: str, bpm: float, total_bars: int,
         flags=re.MULTILINE
     )
 
-    # Item-Längen an Tempo und Songform anpassen
+    # Adapt item lengths to tempo and song structure
     length = total_bars * 4 * 60 / bpm
     content = re.sub(
         r'^(\s*)LENGTH\s+[\d.]+',
@@ -47,7 +47,7 @@ def rewrite_template(content: str, bpm: float, total_bars: int,
     lines = content.splitlines(keepends=True)
     current_name = None
     for i, line in enumerate(lines):
-        # Track-Name (genau 4 Spaces) setzt den Kontext für die folgenden Items
+        # Track name (exactly 4 spaces) sets the context for the following items
         name_match = re.match(r'^ {4}NAME\s+(\S+)', line)
         if name_match:
             current_name = name_match.group(1)
@@ -55,7 +55,7 @@ def rewrite_template(content: str, bpm: float, total_bars: int,
         if current_name is None:
             continue
 
-        # Item-Name (6 Spaces, MIDI-Datei): an den Track-Namen angleichen
+        # Item name (6 spaces, MIDI file): align with the track name
         item_name = re.match(r'^ {6}NAME\s+(\S+\.mid)', line)
         if item_name:
             lines[i] = f'      NAME {current_name}.mid\n'
@@ -70,7 +70,7 @@ def rewrite_template(content: str, bpm: float, total_bars: int,
             lines[i] = f'{indent}FILE "{new_path}"{rest}'
             continue
 
-        # ORIGINAL_FILENAME (ohne Quotes)
+        # ORIGINAL_FILENAME (without quotes)
         orig_match = re.match(r'^(\s*)ORIGINAL_FILENAME\s+(\S+)', line)
         if orig_match:
             indent = orig_match.group(1)
@@ -81,9 +81,9 @@ def rewrite_template(content: str, bpm: float, total_bars: int,
 
 
 def render(track_id, bpm, total_bars=BARS, template="metal"):
-    # Template des Genres: exakt templates/<template>.RPP – eine Schreibweise,
-    # kein Fallback (Mac-Dateisystem ignoriert Case, Git nicht; ein klarer
-    # Fehler ist besser als ein stiller Treffer über die zweite Schreibweise).
+    # The genre's template: exactly templates/<template>.RPP – one spelling,
+    # no fallback (the Mac file system ignores case, Git does not; a clear
+    # error is better than a silent match via the other spelling).
     template_path = os.path.join(PROJECT_ROOT, "templates", f"{template}.RPP")
     if not os.path.isfile(template_path):
         raise FileNotFoundError(

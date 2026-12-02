@@ -1,17 +1,17 @@
 name: alternative
 bpm_range: [90, 130]
 
-# Quellen: Berklee PULSE (Modalität, Aeolian/Dorian), online.berklee.edu
-# (clean, arpeggierte Rock-Gitarre)
+# Sources: Berklee PULSE (modality, Aeolian/Dorian), online.berklee.edu
+# (clean, arpeggiated rock guitar)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [40, 55]
 note_range: [40, 62]
 bass_range: [28, 43]
 bass_follow: beat
 bass_velocity_scale: 0.85
 
-# Rhythmik: arpeggiert (16tel), clean, Upbeats
+# Rhythm: arpeggiated (16ths), clean, upbeats
 cells_on_kick:
   updown: 45
   downpm: 35
@@ -27,10 +27,10 @@ cells_on_snare:
 
 note_len_ratio: 0.85
 
-# Harmonie: I - V - vi - IV (Dur, indie-typisch)
+# Harmony: I - V - vi - IV (major, typical indie)
 progression: [0, 4, 5, 3]
 chord_boost: 2.5
-pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.3   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 104, up: 78}
@@ -55,8 +55,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],            groove: own_pop, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],              groove: own_pop, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

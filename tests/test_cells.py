@@ -9,22 +9,22 @@ def test_all_cells_start_at_zero():
         if not strokes:
             continue
         if name == "skank":
-            # Offbeat-Zelle (Reggae/Ska): beginnt bewusst auf dem Offbeat
+            # Offbeat cell (reggae/ska): deliberately starts on the offbeat
             assert strokes[0][0] == 0.5
             continue
-        # erste Offset muss 0 sein
+        # the first offset must be 0
         assert strokes[0][0] == 0.0
 
 def test_offsets_in_range():
     for name, strokes in CELLS.items():
         for s in strokes:
-            # Offset in Schlaegen, stets innerhalb des ersten Schlags (0.0..<1.0);
-            # eine explizite Notenlaenge (3. Tupel) ist die Dauer, kein Offset.
+            # Offset in beats, always within the first beat (0.0..<1.0);
+            # an explicit note length (3rd tuple element) is the duration, not an offset.
             assert 0.0 <= s[0] < 1.0
 
 def test_cell_events_no_overflow():
-    # Keine Note darf ueber den ZELL-Umfang hinausreichen (Taktgrenzen-Sicherheit:
-    # Haltenoten duerfen den Takt fuellen, aber nicht in den naechsten reichen).
+    # No note may extend past the CELL span (bar-boundary safety:
+    # held notes may fill the bar but not reach into the next one).
     tpb = 480
     for name in CELLS:
         span = cell_span(name)
@@ -35,7 +35,7 @@ def test_cell_events_no_overflow():
 
 
 def test_hold_span_beats():
-    # Die Haltenoten belegen ihre volle Laenge; normale Zellen einen Schlag.
+    # Held notes occupy their full length; normal cells one beat.
     assert cell_span("hold4") == 4
     assert cell_span("hold2") == 2
     assert cell_span("downpm") == 1

@@ -5,9 +5,9 @@ from .modes import load_all_modes
 MODES = {name: data["intervals"] for name, data in load_all_modes().items()}
 
 RANGES = {
-    "bass":   (28, 67),   # E1 bis G4
-    "guitar": (40, 59),   # E2 bis B3 (Standardbereich, wird durch Genre überschrieben)
-    "keys":   (36, 96),   # C2 bis C7
+    "bass":   (28, 67),   # E1 to G4
+    "guitar": (40, 59),   # E2 to B3 (default range, overridden by the genre)
+    "keys":   (36, 96),   # C2 to C7
 }
 
 _NOTE_VALUES = {

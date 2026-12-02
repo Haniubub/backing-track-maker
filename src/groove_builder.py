@@ -1,8 +1,8 @@
-"""Eigene Drum-Grooves aus YAML-Spezifikationen erzeugen.
+"""Generates original drum grooves from YAML specifications.
 
-Damit ist der Katalog beliebig erweiterbar und die Engine unabhängig von
-Fremd-Patterns (Lizenz-Thema, siehe docs/LICENSING.md).
-Jeder Groove ist genau 1 Takt, 4/4.
+This makes the catalog extensible at will and keeps the engine independent of
+third-party patterns (licensing, see docs/LICENSING.md).
+Every groove is exactly 1 bar, 4/4.
 """
 import os
 
@@ -15,7 +15,7 @@ MIDI_NOTES = {
 
 
 def _positions(step):
-    """Positionen 0, step, 2*step, ... bis unter 4 (Schläge im Takt)."""
+    """Positions 0, step, 2*step, ... up to below 4 (beats in the bar)."""
     out = []
     p = 0.0
     while p < 4.0 - 1e-9:
@@ -34,9 +34,9 @@ def _accent_velocity(base, accent_spec, pos):
 
 
 def build_groove(spec: dict, output_path: str, tpb: int = 480):
-    """Erzeugt eine 1-Takt-MIDI-Datei aus der Spezifikation.
+    """Creates a one-bar MIDI file from the specification.
 
-    spec-Beispiel:
+    spec example:
         kick: [0, 2.5]
         snare: [1, 3]
         hihat: {step: 0.5, velocity: 95, accent: {at: [0, 2], velocity: 110}}
@@ -72,7 +72,7 @@ def build_groove(spec: dict, output_path: str, tpb: int = 480):
     track = mido.MidiTrack()
     mid.tracks.append(track)
 
-    # on/off-Events nach absoluter Zeit sortieren (überlappende Noten erlaubt)
+    # sort on/off events by absolute time (overlapping notes allowed)
     raw = []
     for start, note, vel, dur in events:
         raw.append((start, "on", note, vel))
@@ -94,11 +94,11 @@ def build_groove(spec: dict, output_path: str, tpb: int = 480):
 
 
 def fill_events(rng, tpb: int = 480):
-    """Events eines Fills: 16tel-Roll über Beat 2 und 3 (acht Sechzehntel).
+    """Events of a fill: 16th roll across beats 2 and 3 (eight sixteenths).
 
-    Deterministisch über rng. Der Groove bleibt auf Beat 0-1 bestehen (der
-    Aufrufer räumt nur Beat 2-3 frei) – der Fill baut auf, er nimmt nichts weg.
-    Kein eigener Crash und kein Kick/Snare; Velocity ansteigend 90 -> 120.
+    Deterministic via rng. The groove stays on beats 0-1 (the
+    caller only clears beats 2-3) – the fill builds up, it takes nothing away.
+    No separate crash and no kick/snare; velocity rising 90 -> 120.
     """
     snare = 38
     toms = [41, 45, 48]  # Floor/Mid/High Tom
@@ -106,7 +106,7 @@ def fill_events(rng, tpb: int = 480):
 
     seq = toms + [snare]
     rng.shuffle(seq)
-    # acht Sechzehntel über Beat 2.0..3.75
+    # eight sixteenths across beats 2.0..3.75
     for i in range(8):
         pos = 2.0 + i * 0.25
         vel = int(round(90 + i * (30.0 / 7.0)))  # 90 -> 120
@@ -118,14 +118,14 @@ def fill_events(rng, tpb: int = 480):
 
 
 def crash_accent_event(bar: int, tpb: int = 480):
-    """Crash auf dem Taktbeginn, alle 4 Takte (Phrasenmarkierung)."""
+    """Crash on the downbeat, every 4 bars (phrase marker)."""
     if bar % 4 != 0:
         return None
     return (bar * 4 * tpb, 49, 105, int(0.9 * tpb))
 
 
 def build_all(specs_path: str, out_dir: str):
-    """Generiert alle Grooves aus einer YAML-Spec-Datei in out_dir."""
+    """Generates all grooves from a YAML spec file into out_dir."""
     import yaml
 
     with open(specs_path, "r", encoding="utf-8") as f:

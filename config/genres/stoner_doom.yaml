@@ -1,17 +1,17 @@
 name: stoner_doom
 bpm_range: [60, 110]
 
-# Quellen: talkbass.com "Doom/drone/stoner advice", lyricassistant.com
-# "Doom Metal Songwriting Advice" (langsame, fuzzige Riffs, Blues/Dorian)
+# Sources: talkbass.com "Doom/drone/stoner advice", lyricassistant.com
+# "Doom Metal Songwriting Advice" (slow, fuzzy riffs, blues/Dorian)
 
-# Stimmung: C Standard / Drop C (tief, fuzzig)
-root_range: [36, 48]   # C2 bis C3
-note_range: [36, 55]   # C2 bis G3
+# Tuning: C standard / drop C (low, fuzzy)
+root_range: [36, 48]   # C2 to C3
+note_range: [36, 55]   # C2 to G3
 bass_range: [24, 40]
 bass_follow: beat
 bass_velocity_scale: 0.85
 
-# Rhythmik: Sustain-lastig mit Blues-Groove (downpm als Akzent)
+# Rhythm: sustain-heavy with a blues groove (downpm as an accent)
 cells_on_kick:
   sustain: 60
   downpm: 40
@@ -23,13 +23,13 @@ cells_on_snare:
   sustain: 50
   downpm: 50
 
-note_len_ratio: 1.0         # gebundene, schwere Töne
+note_len_ratio: 1.0         # legato, heavy notes
 
-# Harmonie: Pedalton (riff-basiert, statisch)
+# Harmony: pedal tone (riff-based, static)
 progression: [0]
 chord_boost: 2.0
-pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
-contour_bias: -0.4           # Bögen/Umkehr (per Hörtest)
+pitch_accent_coupling: 0.3   # 0=decoupled, 1=rigid (modally coupled)
+contour_bias: -0.4           # arches/reversal (by listening test)
 beat_velocity: [1.0, 0.95, 1.0, 0.95]
 
 velocity: {down: 105, up: 78}
@@ -42,7 +42,7 @@ leap_weight: 4
 root_on_downbeat: true
 vocabulary_size: 3
 
-powerchord_prob: 0.8        # Fuzz-Powerchords
+powerchord_prob: 0.8        # fuzz power chords
 octave_prob: 0.1
 motif_bars: 4
 variation_prob: 0.15
@@ -54,8 +54,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],            groove: own_doom, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],              groove: own_doom, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 4
 

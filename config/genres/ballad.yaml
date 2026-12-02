@@ -1,14 +1,14 @@
 name: ballad
 bpm_range: [60, 90]
 
-# Tonhöhenbereiche (MIDI-Noten), E Standard
+# Pitch ranges (MIDI notes), E standard
 root_range: [43, 57]
 note_range: [43, 62]
 bass_range: [31, 47]
 bass_follow: beat
 bass_velocity_scale: 0.8
 
-# Rhythmik: getragen, Sustain
+# Rhythm: measured, sustain
 cells_on_kick:
   sustain: 80
   downpm: 20
@@ -22,10 +22,10 @@ cells_on_snare:
 
 note_len_ratio: 1.0
 
-# Harmonie: i - VI - iv - i (äolisch, moll)
+# Harmony: i - VI - iv - i (Aeolian, minor)
 progression: [0, 5, 3, 0]
 chord_boost: 2.0
-pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.3   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 100, up: 70}

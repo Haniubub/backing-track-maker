@@ -1,16 +1,16 @@
 name: country
 bpm_range: [90, 140]
 
-# Quellen: online.berklee.edu "Country Guitar" (Travis-Picking, Major-Pentatonik)
+# Sources: online.berklee.edu "Country Guitar" (Travis picking, major pentatonic)
 
-# Stimmung: E Standard
+# Tuning: E standard
 root_range: [43, 57]
 note_range: [43, 64]
 bass_range: [31, 47]
 bass_follow: beat
 bass_velocity_scale: 0.8
 
-# Rhythmik: Travis-Picking (8tel-Arpeggio), clean
+# Rhythm: Travis picking (8th arpeggio), clean
 cells_on_kick:
   updown: 50
   downpm: 35
@@ -26,10 +26,10 @@ cells_on_snare:
 
 note_len_ratio: 0.85
 
-# Harmonie: I - V - I - IV (Country-Klassiker)
+# Harmony: I - V - I - IV (country classic)
 progression: [0, 4, 0, 3]
 chord_boost: 3.0
-pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.3   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 106, up: 80}

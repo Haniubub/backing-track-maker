@@ -25,10 +25,10 @@ VALID_INSTRUMENTS = ("drums", "bass", "keys", "guitar")
 
 
 def load_arrangement(genre: dict, default_bars: int = 16) -> List[Section]:
-    """Liest genre["arrangement"] (Liste von Section-Dicts) mit Validierung.
+    """Reads genre["arrangement"] (list of section dicts) with validation.
 
-    Ohne arrangement-Feld wird eine einzige Section über alle Takte
-    mit allen Instrumenten erzeugt (Rückwärtskompatibilität).
+    Without an arrangement field, a single section spanning all bars
+    with all instruments is created (backward compatibility).
     """
     raw = genre.get("arrangement")
     if raw is None:
@@ -68,16 +68,16 @@ def load_arrangement(genre: dict, default_bars: int = 16) -> List[Section]:
 
 
 def derive_seed(base_seed, *labels):
-    """Deterministische Untersamen-Ableitung aus Basis-Seed + Labels.
+    """Deterministic sub-seed derivation from base seed + labels.
 
-    Rückwärtskompatibel: Der bisherige Section-Algorithmus
-    (base_seed * 1000 + i * 77) bleibt unverändert, damit bereits gerenderte
-    Tracks bei gleichem Seed identisch reproduzierbar bleiben. Nur neue
-    Komponenten (Labels != "section") nutzen die kollisionsarme sha256-
-    Ableitung.
+    Backward compatible: the existing section algorithm
+    (base_seed * 1000 + i * 77) stays unchanged so that tracks already rendered
+    remain identically reproducible with the same seed. Only new
+    components (labels != "section") use the low-collision sha256
+    derivation.
     """
     if labels and labels[0] == "section":
-        # bisheriger Algorithmus, unverändert für Reproduzierbarkeit
+        # existing algorithm, unchanged for reproducibility
         return base_seed * 1000 + labels[1] * 77
     h = hashlib.sha256(f"{base_seed}:{':'.join(map(str, labels))}".encode()).hexdigest()
     return int(h[:8], 16)
@@ -92,13 +92,13 @@ def _shift(events: List[NoteEvent], offset_ticks: int) -> List[NoteEvent]:
 def _ring_out(events: List[NoteEvent], start_ticks: int,
               held_pitches: List[int], duration_ticks: int,
               velocity: int = 100, gap_ticks: int = 480) -> List[NoteEvent]:
-    """Ausklang: alle Events ab dem Schlag vor der "Eins" entfernen, ansonsten halten.
+    """Ring-out: remove all events from the beat before the "one" onwards, otherwise hold.
 
-    Jeder Track erhaelt einen einzigen gehaltenen Ton (bzw. Akkord) auf der
-    "Eins" des ersten Ausklang-Takts, ueber die volle Ausklang-Laenge. Damit der
-    Schlussakkord als EIN Anschlag kommt, wird auch der letzte Schlag davor
-    geleert – sonst verschleift der letzte Riff-Ton (oft derselbe Powerchord)
-    mit der "Eins" zu einem Doppelanschlag. Kein Event beginnt nach der "Eins".
+    Every track gets a single held note (or chord) on the
+    "one" of the first ring-out bar, over the full ring-out length. So that the
+    final chord comes as ONE stroke, the last beat before it is also
+    cleared – otherwise the last riff note (often the same power chord)
+    blurs with the "one" into a double hit. No event starts after the "one".
     """
     kept = [ev for ev in events if ev.start < start_ticks - gap_ticks]
     for p in held_pitches:
@@ -108,12 +108,12 @@ def _ring_out(events: List[NoteEvent], start_ticks: int,
 
 
 def _taper_guitar(events, taper_start, taper_bars, ticks_per_beat):
-    """Duenn das Riff in den Taper-Takten GRADUELL aus (dichter Anlauf zum Ende).
+    """Thins the riff out GRADUALLY in the taper bars (denser run-up to the end).
 
-    Profi-Standard: Fade frueh genug beginnen (outro_taper_bars, nicht zu kurz)
-    und die Pegel LOGARITHMISCH absenken (menschliche Lautstaerke-Wahrnehmung),
-    nicht linear. Betonte Schlaeg (Beat 0 und 2) bleiben am laengsten; welche
-    weiteren entfallen, entscheidet deterministisch ein rng. Velocity log auf 0.6.
+    Professional standard: start the fade early enough (outro_taper_bars, not too short)
+    and lower the levels LOGARITHMICALLY (human loudness perception),
+    not linearly. Accented beats (beat 0 and 2) stay the longest; which
+    others drop out is decided deterministically by an rng. Velocity log down to 0.6.
     """
     import random as _random
     import math
@@ -127,8 +127,8 @@ def _taper_guitar(events, taper_start, taper_bars, ticks_per_beat):
     n = len(bars_sorted)
     rng = _random.Random(taper_start * 7919 + len(events))
 
-    # keep-Anteil je Takt: LOG-Kurve 0.75 -> 0.15 (perzeptuell gleichmaessig),
-    # streng monoton fallend.
+    # keep ratio per bar: log curve 0.75 -> 0.15 (perceptually even),
+    # strictly monotonically decreasing.
     def keep_frac(i):
         if n <= 1:
             return 0.15
@@ -139,15 +139,15 @@ def _taper_guitar(events, taper_start, taper_bars, ticks_per_beat):
     for i, bar in enumerate(bars_sorted):
         keep = max(1, round(keep_frac(i) * len(by_bar[bar])))
         if prev is not None:
-            keep = min(keep, max(1, prev - 1))  # garantierter Fall
+            keep = min(keep, max(1, prev - 1))  # guaranteed decrease
         keeps.append(max(1, keep))
         prev = keeps[-1]
 
     def beat(ev, bar):
         return (ev.start - bar * 4 * ticks_per_beat) / ticks_per_beat
 
-    # Zu behaltende Events je Takt: Akzent (Beat 0/2) zuerst, Root vor Quinte,
-    # der Rest deterministisch ueber rng.
+    # Events to keep per bar: accents (beat 0/2) first, root before fifth,
+    # the rest deterministically via rng.
     keep_start = {}
     for i, bar in enumerate(bars_sorted):
         evs = by_bar[bar]
@@ -155,7 +155,7 @@ def _taper_guitar(events, taper_start, taper_bars, ticks_per_beat):
         for ev in evs:
             bt = beat(ev, bar)
             accented = 0 if (abs(bt) < 0.01 or abs(bt - 2.0) < 0.01) else 1
-            # Root (niedrigste Tonhoehe am Start) wird bevorzugt -> weniger Powerchords
+            # Root (lowest pitch at the start) is preferred -> fewer power chords
             same_start = [e.pitch for e in evs if e.start == ev.start]
             fifth = 1 if (len(same_start) > 1 and ev.pitch == max(same_start)) else 0
             ordered.append((accented, fifth, rng.random(), ev))
@@ -169,7 +169,7 @@ def _taper_guitar(events, taper_start, taper_bars, ticks_per_beat):
             out.append(ev)
             continue
         if id(ev) not in keep_start[bar]:
-            continue  # ausgeduennnt
+            continue  # thinned out
         i = bars_sorted.index(bar)
         # Velocity-Log-Kurve: 0 dB -> -4.4 dB (0.6), linear in dB
         db = -4.4 * i / max(1, n - 1) if n > 1 else -4.4
@@ -180,10 +180,10 @@ def _taper_guitar(events, taper_start, taper_bars, ticks_per_beat):
 
 
 def cap_bars_by_time(bars: int, bpm: float, cap_seconds: float) -> int:
-    """Begrenzt eine Taktanzahl auf eine zeitliche Obergrenze.
+    """Caps a number of bars at a time limit.
 
-    Takt-Dauer = bars * 4 Schlaeg * 60 / bpm. Liegt die Dauer ueber cap_seconds,
-    wird die Taktzahl gekuerzt. Deterministische reine Funktion.
+    Duration = bars * 4 beats * 60 / bpm. If the duration exceeds cap_seconds,
+    the number of bars is reduced. Deterministic pure function.
     """
     if bars <= 0:
         return 0
@@ -195,10 +195,10 @@ def cap_bars_by_time(bars: int, bpm: float, cap_seconds: float) -> int:
 def build_track(genre: dict, mode: str, root: str, seed: int,
                 groove_dir: str, ticks_per_beat: int = 480,
                 bpm: float = 120) -> dict:
-    """Erzeugt alle Spuren über die Songform.
+    """Builds all tracks across the song structure.
 
-    Rückgabe: {
-        "sections": [Section],         # Groove-Segmente für midi_out
+    Returns: {
+        "sections": [Section],         # groove segments for midi_out
         "groove_segments": [(path, bars), ...],
         "gtr_l": [NoteEvent], "gtr_r": [NoteEvent],
         "bass": [NoteEvent], "keys": [NoteEvent],
@@ -212,7 +212,7 @@ def build_track(genre: dict, mode: str, root: str, seed: int,
 
     gtr_l, gtr_r, bass_notes = [], [], []
     keys_notes = []
-    keys_prev = None  # letzte Keys-Lage -> verbindet Stimmfuehrung ueber Sections
+    keys_prev = None  # last keys position -> carries voice leading across sections
     groove_segments = []
 
     bar_offset = 0
@@ -222,7 +222,7 @@ def build_track(genre: dict, mode: str, root: str, seed: int,
         groove_path = os.path.join(groove_dir, groove_name)
         offset_ticks = bar_offset * 4 * ticks_per_beat
 
-        # Drums: Segment für den Groove dieses Abschnitts
+        # Drums: segment for this section's groove
         groove_segments.append((groove_path, sec.bars))
 
         if "guitar" in sec.instruments:
@@ -247,9 +247,9 @@ def build_track(genre: dict, mode: str, root: str, seed: int,
                     offset_ticks)
 
         if "bass" in sec.instruments and "guitar" not in sec.instruments:
-            # Bass ohne Gitarre: Grundton der Harmonie als Viertelnoten.
-            # (Der Ausklang am Ende wird spaeter als einheitlicher Ring-Out
-            #  fuer alle Spuren gesetzt, siehe unten.)
+            # Bass without guitar: root of the harmony as quarter notes.
+            # (The ring-out at the end is set later as a uniform ring-out
+            #  for all tracks, see below.)
             for bar in range(sec.bars):
                 degree = harmony.progression_degree(sec.progression, bar)
                 tones = harmony.chord_tones(
@@ -266,12 +266,12 @@ def build_track(genre: dict, mode: str, root: str, seed: int,
                     ))
 
         if "keys" in sec.instruments:
-            # Keys als zeitbehaftete Events: der Akkord wird pro Takt nach
-            # keys_pattern gespielt (Default: Viertel-Arpeggio). Die Starts
-            # sind relativ zum Section-Anfang und werden hier verschoben,
-            # damit die Keys NUR in ihren Sections spielen (z.B. nie während
-            # eines Intro ohne Keys) und mit Gitarre/Bass synchron bleiben –
-            # vorher starteten sie immer bei Takt 0.
+            # Keys as timed events: the chord is placed per bar according to
+            # keys_pattern (default: quarter-note arpeggio). The starts
+            # are relative to the section start and are shifted here,
+            # so that the keys play ONLY in their sections (e.g. never during
+            # an intro without keys) and stay in sync with guitar/bass –
+            # previously they always started at bar 0.
             sec_keys, sec_keys_prev = harmony.keys_notes(
                 scale, root_midi, sec.bars, sec.progression,
                 theory.RANGES["keys"],
@@ -287,42 +287,42 @@ def build_track(genre: dict, mode: str, root: str, seed: int,
 
         bar_offset += sec.bars
 
-    # Harmonische Funktionen pro Section (T/S/D/M) – Metadaten für
-    # spätere Spannungs-/Kadenz-Logik, jetzt schon im Track dokumentiert.
+    # Harmonic functions per section (T/S/D/M) – metadata for
+    # later tension/cadence logic, already documented in the track.
     harmonic_functions = [
         [harmony.chord_function(scale, d) for d in sec.progression]
         for sec in sections
     ]
 
-    # Drum-Fill-Konfiguration (periodisch + Section-Ende + Schluss-Fill), aus dem Genre.
+    # Drum fill configuration (periodic + section end + ending fill), from the genre.
     fill = {
         "every": genre.get("fill_every"),
         "at_section_end": genre.get("fill_at_section_end", True),
         "outro_fill_bars": genre.get("outro_fill_bars", 1),
     }
 
-    # Schluss/Ausklang: in den letzten ring_out_bars Takten spielt JEDE Spur
-    # einen einzigen gehaltenen Ton ueber die volle Laenge – Gitarre einen
-    # Powerchord, Bass den Grundton, Keys den Tonika-Akkord. (Drums: nur ein
-    # Crash auf der Eins, gehandhabt in midi_out.) Kein Event beginnt nach
-    # der "Eins" des ersten Ausklang-Takts.
-    # Zeit-Obergrenzen fuer den Schluss: Taper <= 12 s, Ring-Out <= 6 s
-    # (aus dem BPM berechnet) - schnelle Genres behalten 8, Doom @55 wird gekuerzt.
+    # Ending/ring-out: in the last ring_out_bars bars EVERY track plays
+    # a single held note over the full length – guitar a
+    # power chord, bass the root, keys the tonic chord. (Drums: only a
+    # crash on the one, handled in midi_out.) No event starts after
+    # the "one" of the first ring-out bar.
+    # Time limits for the ending: taper <= 12 s, ring-out <= 6 s
+    # (computed from the BPM) - fast genres keep 8, doom @55 gets shortened.
     ring_out_bars = cap_bars_by_time(genre.get("ring_out_bars", 0), bpm, 6.0)
     ring_out = None
     if ring_out_bars > 0:
         start_ticks = (bar_offset - ring_out_bars) * 4 * ticks_per_beat
         duration = ring_out_bars * 4 * ticks_per_beat
         root = clamp_to_range([root_midi], bass_low, bass_high)[0]
-        # Gitarre: Powerchord (Grundton + Quinte), in den Gitarren-Umfang gelegt
+        # Guitar: power chord (root + fifth), placed in the guitar range
         gtr_low, gtr_high = genre["root_range"]
         gtr_root = clamp_to_range([root_midi], gtr_low, gtr_high)[0]
         gtr_fifth = gtr_root + 7
-        # Keys: Tonika-Akkord (Grundton, Terz, Quinte), mittlere Lage
+        # Keys: tonic chord (root, third, fifth), middle register
         tonic = harmony.chord_tones(scale, 0, root_midi)
         k_low, k_high = theory.RANGES["keys"]
         keys_chord = sorted(clamp_to_range(list(tonic), k_low, k_high))
-        # Bass: Grundton (in den Bass-Umfang gelegt)
+        # Bass: root (placed in the bass range)
         bass_root = clamp_to_range([root_midi], bass_low, bass_high)[0]
 
         gtr_l = _ring_out(gtr_l, start_ticks, [gtr_root, gtr_fifth], duration,
@@ -335,10 +335,10 @@ def build_track(genre: dict, mode: str, root: str, seed: int,
                                gap_ticks=ticks_per_beat)
         ring_out = {"start_ticks": start_ticks, "bars": ring_out_bars}
 
-    # Dichter Anlauf zum Ende: in den letzten outro_taper_bars Takten VOR dem
-    # Ring-Out wird das Riff ausgeduennn (mehr Ruhe, leiser, weniger Powerchords).
+    # Denser run-up to the end: in the last outro_taper_bars bars BEFORE the
+    # ring-out the riff is thinned out (more space, quieter, fewer power chords).
     taper_bars = cap_bars_by_time(genre.get("outro_taper_bars", 0), bpm, 12.0)
-    # Bei outro_fill_bars > 1 (Betonungs-Schluss) wird kein Taper angewendet.
+    # With outro_fill_bars > 1 (emphatic ending) no taper is applied.
     if taper_bars > 0 and ring_out and genre.get("outro_fill_bars", 1) <= 1:
         taper_start = bar_offset - ring_out["bars"] - taper_bars
         gtr_l = _taper_guitar(gtr_l, taper_start, taper_bars, ticks_per_beat)

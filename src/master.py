@@ -1,8 +1,8 @@
-"""Loudness-Mastering: normalisiert WAV-Dateien auf einen LUFS-Zielwert.
+"""Loudness mastering: normalizes WAV files to a target LUFS value.
 
-Nutzt ffmpeg loudnorm im Two-Pass-Verfahren (messen, dann linear anwenden),
-damit der Integrated Loudness exakt auf dem Zielwert liegt, ohne die
-Dynamik zu verändern (kein Kompressor).
+Uses ffmpeg loudnorm in two passes (measure, then apply linearly)
+so that the integrated loudness lands exactly on the target without
+changing the dynamics (no compressor).
 """
 import json
 import os
@@ -17,7 +17,7 @@ def _run(cmd):
 
 
 def analyze_loudness(wav_path: str) -> dict:
-    """Erster Pass: misst Integrated Loudness, True Peak, LRA, Threshold."""
+    """First pass: measures integrated loudness, true peak, LRA, threshold."""
     cmd = [
         "ffmpeg", "-i", wav_path,
         "-af", "loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json",
@@ -31,7 +31,7 @@ def analyze_loudness(wav_path: str) -> dict:
         data = json.loads("\n".join(lines[start:end + 1]))
     except (StopIteration, json.JSONDecodeError) as e:
         raise RuntimeError(f"Could not parse loudnorm measurement: {e}")
-    # ffmpeg liefert Strings – für die Verarbeitung in Floats wandeln
+    # ffmpeg returns strings – convert to floats for processing
     for key in ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset"):
         data[key] = float(data[key])
     return data
@@ -40,7 +40,7 @@ def analyze_loudness(wav_path: str) -> dict:
 def normalize_loudness(wav_path: str, out_path: str,
                        target_lufs: float = -14.0,
                        true_peak: float = -1.0) -> str:
-    """Zweiter Pass: linearer Gain, damit die Datei exakt auf target_lufs liegt."""
+    """Second pass: linear gain so the file lands exactly on target_lufs."""
     measured = analyze_loudness(wav_path)
     filter_str = (
         f"loudnorm=I={target_lufs}:TP={true_peak}:LRA=11"
@@ -59,5 +59,5 @@ def normalize_loudness(wav_path: str, out_path: str,
 
 
 def master_track(wav_path: str, target_lufs: float = -14.0) -> str:
-    """In-Place-Mastering einer gerenderten WAV."""
+    """In-place mastering of a rendered WAV."""
     return normalize_loudness(wav_path, wav_path, target_lufs)

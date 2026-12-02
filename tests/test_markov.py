@@ -17,7 +17,7 @@ def test_row_sums_normalize():
         ("C", "C"): 1.0,
     }
     chain = MarkovChain(states, weights)
-    # Für jeden Zustand muss die Summe der Gewichte (inkl. temperature) > 0 sein
+    # For every state the sum of the weights (incl. temperature) must be > 0
     for state in states:
         total = 0.0
         for to in states:
@@ -57,7 +57,7 @@ def test_restrict_only_allowed():
     chain = MarkovChain(states, weights)
     restricted = chain.restrict({"A", "B"})
     assert set(restricted.states) == {"A", "B"}
-    # Alle Übergänge müssen innerhalb der Teilmenge liegen
+    # All transitions must lie within the subset
     for (frm, to) in restricted.weights:
         assert frm in {"A", "B"}
         assert to in {"A", "B"}
@@ -72,10 +72,10 @@ def test_temperature_zero_deterministic():
     }
     chain = MarkovChain(states, weights, temperature=0.0)
     rng = random.Random(0)
-    # Von A aus muss immer A kommen
+    # From A, A must always follow
     for _ in range(100):
         assert chain.next("A", rng) == "A"
-    # Von B aus immer B
+    # From B, always B
     for _ in range(100):
         assert chain.next("B", rng) == "B"
 
@@ -83,24 +83,24 @@ def test_with_contour_modulates_same_direction():
     states = [60, 62, 64]
     weights = {(a, b): 10.0 for a in states for b in states}
     chain = MarkovChain(states, weights)
-    up = chain.with_contour(1, 0.5)  # aufwärts-Kontinuität
-    # aufwärts (60->62) verstärkt, abwärts (62->60) unverändert
+    up = chain.with_contour(1, 0.5)  # upward continuity
+    # upward (60->62) strengthened, downward (62->60) unchanged
     assert up.weights[(60, 62)] == 15.0
     assert up.weights[(62, 60)] == 10.0
-    # Selbstschleife unverändert
+    # self-loop unchanged
     assert up.weights[(60, 60)] == 10.0
 
 
 def test_with_chord_extension_adds_target_states():
     chain = MarkovChain([60, 64], {(60, 64): 10.0, (64, 60): 5.0})
     ext = chain.with_chord_extension([67, 60], in_weight=3.0, out_weight=2.0)
-    assert ext.states == [60, 64, 67]  # 60 schon vorhanden, nur 67 kommt dazu
+    assert ext.states == [60, 64, 67]  # 60 already present, only 67 is added
     assert ext.weights[(60, 67)] == 3.0
     assert ext.weights[(64, 67)] == 3.0
     assert ext.weights[(67, 60)] == 2.0
     assert ext.weights[(67, 64)] == 2.0
-    assert ext.weights[(60, 64)] == 10.0  # bestehende Gewichte unverändert
-    assert ext.weights.get((67, 67), 0.0) == 0.0  # kein Verweilen
+    assert ext.weights[(60, 64)] == 10.0  # existing weights unchanged
+    assert ext.weights.get((67, 67), 0.0) == 0.0  # no staying
 
 
 def test_with_chord_extension_neutral_without_new_pitches():
@@ -127,5 +127,5 @@ def test_stay_weight_dominates():
         if nxt == current:
             stays += 1
         current = nxt
-    # Bei 100:20 Gewicht sollte der Anteil deutlich über 50% liegen
+    # With a 100:20 weight the share should be clearly above 50%
     assert stays / total > 0.5

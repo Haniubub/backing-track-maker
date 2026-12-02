@@ -1,14 +1,14 @@
 """Voice Leading: minimal movement between chords.
 
-Reine Funktionen ohne rng. Die Regel ist universell (der kürzeste Weg
-zwischen zwei Akkorden ist immer der kürzeste Weg); das Genre dosiert nur
-die Voicing-Art (triad, später power/shell/open).
+Pure functions without rng. The rule is universal (the shortest path
+between two chords is always the shortest path); the genre only sets
+the voicing type (triad, later power/shell/open).
 """
 import itertools
 
 
 def _octave_placements(pc, low, high):
-    """Alle Oktavlagen einer Tonhöhenklasse innerhalb [low, high]."""
+    """All octave positions of a pitch class within [low, high]."""
     n = pc % 12
     while n < low:
         n += 12
@@ -20,7 +20,7 @@ def _octave_placements(pc, low, high):
 
 
 def _best_combination(placements, key, prefer_compact=True):
-    """Wählt die Kombination, die key minimiert (Gleichstand: kompakter)."""
+    """Picks the combination that minimizes key (tie: the more compact one)."""
     best_combo = None
     best_cost = None
     best_span = None
@@ -36,12 +36,12 @@ def _best_combination(placements, key, prefer_compact=True):
 
 
 def _movement_cost(combo, prev_sorted):
-    """Gesamtbewegung eines Kandidaten gegen den vorherigen Akkord.
+    """Total movement of a candidate against the previous chord.
 
-    Gleiche Längen: exakt die bisherige Summe über die sortierten Paare.
-    Unterschiedliche Längen (Dreiklang <-> Vierklang): die gemeinsamen
-    Paare werden sortiert verrechnet, überzählige Noten der längeren
-    Liste gegen die Mitte der kürzeren (enge Lage um den liegenden Klang).
+    Equal lengths: exactly the previous sum over the sorted pairs.
+    Different lengths (triad <-> seventh chord): the common
+    pairs are summed sorted, surplus notes of the longer
+    list are measured against the middle of the shorter one (close position around the held sound).
     """
     a = sorted(combo)
     b = sorted(prev_sorted)
@@ -50,7 +50,7 @@ def _movement_cost(combo, prev_sorted):
     if len(a) == len(b):
         return sum(abs(x - y) for x, y in zip(a, b))
     if len(a) < len(b):
-        a, b = b, a  # a ist die längere Liste
+        a, b = b, a  # a is the longer list
     mid = sum(b) / len(b)
     cost = sum(abs(x - y) for x, y in zip(a[:len(b)], b))
     cost += sum(abs(x - mid) for x in a[len(b):])
@@ -58,16 +58,16 @@ def _movement_cost(combo, prev_sorted):
 
 
 def voice_lead(prev_pitches, chord_pitch_classes, low, high):
-    """Wählt die Umkehrung des Zielakkords mit der geringsten
-    Gesamtbewegung gegenüber prev_pitches.
+    """Picks the inversion of the target chord with the least
+    total movement relative to prev_pitches.
 
-    prev_pitches: Liste der zuletzt gespielten MIDI-Noten, oder None
-                  für den ersten Akkord (dann wird die mittlere Lage
-                  gewählt).
-    chord_pitch_classes: Tonhöhenklassen des Zielakkords (0-11 oder
-                         absolute MIDI-Noten; intern mod 12). Drei und
-                         vier Töne (Vierklänge wie dom7) werden unterstützt.
-    Rückgabe: aufsteigend sortierte Liste von MIDI-Noten in [low, high].
+    prev_pitches: list of the most recently played MIDI notes, or None
+                  for the first chord (then the middle register
+                  is chosen).
+    chord_pitch_classes: pitch classes of the target chord (0-11 or
+                         absolute MIDI notes; mod 12 internally). Three- and
+                         four-note chords (seventh chords such as dom7) are supported.
+    Returns: ascending sorted list of MIDI notes in [low, high].
     """
     placements = [_octave_placements(pc, low, high) for pc in chord_pitch_classes]
 

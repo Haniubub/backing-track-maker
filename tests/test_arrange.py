@@ -14,7 +14,7 @@ from src.midi_out import _write_groove_segments
 
 def _genre_with_arrangement():
     genre = load_genre("metal_mid")
-    genre["ring_out_bars"] = 0  # dieser Test prueft die Section-Logik, nicht den Ausklang
+    genre["ring_out_bars"] = 0  # this test checks the section logic, not the ring-out
     genre["arrangement"] = [
         {"name": "intro", "bars": 4, "instruments": ["drums", "bass"],
          "groove": "own_ride.mid", "progression": [0]},
@@ -44,17 +44,17 @@ def test_build_track_respects_section_instruments():
     tpb = 480
     intro_ticks = 4 * 4 * tpb
     total_ticks = 12 * 4 * tpb
-    # Gitarre: nur im Verse (ab Takt 4), nichts im Intro
+    # Guitar: only in the verse (from bar 4), nothing in the intro
     for ev in track["gtr_l"]:
         assert ev.start >= intro_ticks
         assert ev.start + ev.duration <= total_ticks
     assert len(track["gtr_l"]) > 0
-    # Keys: nur Verse (8 Takte -> 32 Viertel)
+    # Keys: only the verse (8 bars -> 32 quarters)
     assert len(track["keys"]) == 8 * 4
-    # Keys erst ab dem Verse (Offset-Bug-Regression: nie im Intro)
+    # Keys only from the verse on (offset bug regression: never in the intro)
     assert min(ev.start for ev in track["keys"]) == intro_ticks
     assert all(ev.start >= intro_ticks for ev in track["keys"])
-    # Groove-Segmente korrekt
+    # Groove segments correct
     assert track["groove_segments"] == [
         ("grooves/own_ride.mid", 4),
         ("grooves/own_metal_8.mid", 8),
@@ -86,7 +86,7 @@ def test_all_genres_reach_target_length():
 def test_full_midi_pipeline_consistency(tmp_path):
     from src.midi_out import write_track_files
     genre = load_genre("metal_mid")
-    genre["ring_out_bars"] = 0  # Basis-Pipeline ohne Ausklang pruefen
+    genre["ring_out_bars"] = 0  # check the basic pipeline without ring-out
     track = build_track(genre, "phrygian_dominant", "A", 42, "grooves", bpm=140)
     write_track_files("itest", track["groove_segments"], track["bass"],
                       track["gtr_l"], track["gtr_r"], track["keys"], 140,
@@ -94,11 +94,11 @@ def test_full_midi_pipeline_consistency(tmp_path):
     tpb = 480
     total_ticks = track["total_bars"] * 4 * tpb
 
-    # Jede Spur: existiert, hat Noten, ragt nicht über die Länge hinaus
-    # (fängt z.B. den write_events-Drift, der Noten nach hinten verschiebt)
+    # Every track: exists, has notes, does not extend past the length
+    # (catches e.g. the write_events drift that shifts notes later)
     for name in ("drums.mid", "bass.mid", "keys.mid", "gtr_l.mid", "gtr_r.mid"):
         p = tmp_path / name
-        assert p.exists(), f"{name} fehlt"
+        assert p.exists(), f"{name} missing"
         mid = mido.MidiFile(str(p))
         notes = 0
         max_t = 0
@@ -110,26 +110,26 @@ def test_full_midi_pipeline_consistency(tmp_path):
                     notes += 1
                 if not m.is_meta:
                     max_t = max(max_t, t)
-        assert notes > 0, f"{name} ist leer"
-        assert max_t <= total_ticks + tpb,             f"{name} ragt über die Länge hinaus: {max_t} > {total_ticks}"
+        assert notes > 0, f"{name} is empty"
+        assert max_t <= total_ticks + tpb,             f"{name} extends past the length: {max_t} > {total_ticks}"
 
-    # Keys: exakt eine Viertelnote pro Schlag (Harmonie-Begleitung)
+    # Keys: exactly one quarter note per beat (harmonic accompaniment)
     keys_expected = sum(s.bars for s in track["sections"]
                         if "keys" in s.instruments) * 4
     keys_mid = mido.MidiFile(str(tmp_path / "keys.mid"))
     keys_count = sum(1 for tr in keys_mid.tracks for m in tr
                      if m.type == 'note_on' and m.velocity > 0)
-    assert keys_count == keys_expected, f"Keys: {keys_count} statt {keys_expected}"
+    assert keys_count == keys_expected, f"Keys: {keys_count} instead of {keys_expected}"
 
-    # Gitarren-Doppelspur: gleicher Riff, gleiche Events (Stereobreite via 15-Tick-Versatz)
+    # Double-tracked guitars: same riff, same events (stereo width via 15-tick offset)
     assert len(track["gtr_l"]) == len(track["gtr_r"])
     for a, b in zip(track["gtr_l"], track["gtr_r"]):
         assert a.pitch == b.pitch and a.duration == b.duration and a.velocity == b.velocity
 
-    # Bass folgt der Gitarre (gleiche Tonhöhenklassen)
+    # Bass follows the guitar (same pitch classes)
     gtr_pcs = {ev.pitch % 12 for ev in track["gtr_l"]}
     for ev in track["bass"]:
-        assert ev.pitch % 12 in gtr_pcs,             f"Bass-Tonhöhenklasse {ev.pitch % 12} nicht in Gitarre"
+        assert ev.pitch % 12 in gtr_pcs,             f"bass pitch class {ev.pitch % 12} not in guitar"
 
 
 def test_matrix_all_genres_build():
@@ -149,7 +149,7 @@ def test_write_events_no_drift_with_powerchords():
     from src.model import NoteEvent
     events = [
         NoteEvent(start=0, duration=100, pitch=57, velocity=100),
-        NoteEvent(start=0, duration=100, pitch=64, velocity=100),   # Powerchord
+        NoteEvent(start=0, duration=100, pitch=64, velocity=100),   # power chord
         NoteEvent(start=480, duration=100, pitch=57, velocity=100),
         NoteEvent(start=480, duration=100, pitch=64, velocity=100),
     ]
@@ -166,21 +166,21 @@ def test_write_events_no_drift_with_powerchords():
                 ons.append(t)
             if m.type == "note_off":
                 offs.append(t)
-    # Alle note_on exakt bei 0 oder 480 – keine Drift
+    # All note_on exactly at 0 or 480 – no drift
     assert set(ons) == {0, 480}, f"Drift: note_on at {sorted(ons)}"
-    # note_off bei 100/580
+    # note_off at 100/580
     assert set(offs) == {100, 580}, f"note_off at {sorted(offs)}"
 
 
 def test_bass_plays_in_sections_without_guitar():
     genre = _genre_with_arrangement()
-    genre["arrangement"][0]["instruments"] = ["drums", "bass"]  # intro ohne Gitarre
+    genre["arrangement"][0]["instruments"] = ["drums", "bass"]  # intro without guitar
     track = build_track(genre, "phrygian_dominant", "A", 42, "grooves", bpm=140)
     tpb = 480
-    # Im Intro (Takte 0-3) muss der Bass spielen
+    # In the intro (bars 0-3) the bass must play
     intro_bass = [ev for ev in track["bass"] if ev.start < 4 * 4 * tpb]
     assert len(intro_bass) > 0, "No bass in section without guitar"
-    # Gitarren spielen erst ab dem Verse
+    # Guitars only start with the verse
     assert all(ev.start >= 4 * 4 * tpb for ev in track["gtr_l"])
 
 
@@ -190,13 +190,13 @@ def test_fill_events_eight_sixteenths_rising_velocity():
     assert len(evs) == 8
     starts = [s for s, *_ in evs]
     vels = [v for _, _, v, _ in evs]
-    # Roll ueber Beat 2.0 .. 3.75
+    # Roll across beats 2.0 .. 3.75
     assert starts[0] == 2 * 480
     assert starts[-1] == int(round(3.75 * 480))
-    # Velocity ansteigend 90 -> 120
-    assert vels == sorted(vels), f"Velocity steigt nicht: {vels}"
+    # Velocity rising 90 -> 120
+    assert vels == sorted(vels), f"velocity does not rise: {vels}"
     assert vels[0] == 90 and vels[-1] == 120
-    # nur Toms/Snare
+    # toms/snare only
     assert all(n in (41, 45, 48, 38) for _, n, _, _ in evs)
 
 
@@ -206,7 +206,7 @@ def test_fill_keeps_groove_beats01_and_no_double_crash():
     events, tpb = _build_groove_events(segments, rng=random.Random(42),
                                        fill={"every": None, "at_section_end": True})
     bar = 4 * tpb
-    fill_start = 7 * bar  # letzter Takt des ersten Segments
+    fill_start = 7 * bar  # last bar of the first segment
     groove_01, roll_23 = [], []
     for t, m in events:
         if m.type != 'note_on' or m.velocity <= 0:
@@ -214,16 +214,16 @@ def test_fill_keeps_groove_beats01_and_no_double_crash():
         if fill_start <= t < fill_start + bar:
             beat = (t - fill_start) / tpb
             (groove_01 if beat < 2.0 else roll_23).append(m.note)
-    # Groove laeuft auf Beat 0-1 weiter (Kick/Snare/Hihat)
+    # The groove continues on beats 0-1 (kick/snare/hi-hat)
     assert any(n in (36, 38, 42) for n in groove_01), "Groove Beat 0-1 fehlt"
-    # Roll: exakt 8 Sechzehntel (Toms/Snare) auf Beat 2-3
-    assert len(roll_23) == 8, f"Roll soll 8 Sechzehntel haben, hat {len(roll_23)}"
+    # Roll: exactly 8 sixteenths (toms/snare) on beats 2-3
+    assert len(roll_23) == 8, f"roll should have 8 sixteenths, has {len(roll_23)}"
     assert all(n in (41, 45, 48, 38) for n in roll_23)
-    # Fill setzt KEINEN eigenen Crash: im Fill-Takt liegt genau der
-    # Groove-eigene Crash (own_metal_8 hat crash auf Beat 0), kein zweiter.
+    # The fill sets NO crash of its own: the fill bar contains exactly the
+    # groove's own crash (own_metal_8 has a crash on beat 0), no second one.
     crash = [t for t, m in events if m.type == 'note_on' and m.velocity > 0
              and m.note == 49 and fill_start <= t < fill_start + bar]
-    assert len(crash) == 1, f"Fill soll keinen zweiten Crash setzen: {crash}"
+    assert len(crash) == 1, f"fill must not add a second crash: {crash}"
 
 
 def test_fill_every_resets_per_section():
@@ -240,10 +240,10 @@ def test_fill_every_resets_per_section():
                 and t0 + 2 * tpb <= t < t0 + bar]
         return len(roll) >= 6
 
-    # fill_every=4 innerhalb der Section: Takt 3, 7 (Segment 0), dann 12, 16 (Segment 1)
+    # fill_every=4 within the section: bars 3, 7 (segment 0), then 12, 16 (segment 1)
     assert is_fill(3) and is_fill(7)
     assert is_fill(12) and is_fill(16)
-    # NICHT durchlaufend: Takt 11 (durchlaufend) waere Fill, mit Reset nicht
+    # NOT continuous: bar 11 would be a fill if counted continuously, not with the reset
     assert not is_fill(11)
 
 
@@ -254,12 +254,12 @@ def test_drum_fills_and_crash_variation():
     bar = 4 * tpb
     notes = [(t, m.note) for (t, m) in all_events
              if m.type == 'note_on' and m.velocity > 0]
-    # Fill: Toms im letzten Takt des ersten Segments (Takt 7)
+    # Fill: toms in the last bar of the first segment (bar 7)
     fill = [n for (t, n) in notes if 7 * bar <= t < 8 * bar and n in (41, 45, 48)]
-    assert len(fill) >= 2, f"kein Fill im letzten Takt: {fill}"
-    # Crash-Akzent auf Taktbeginn (0, 4, 8, ...)
+    assert len(fill) >= 2, f"no fill in the last bar: {fill}"
+    # Crash accent on the downbeat (0, 4, 8, ...)
     crash = [t for (t, n) in notes if n == 49 and t % bar == 0]
-    assert len(crash) >= 3, f"zu wenige Crash-Akzente: {len(crash)}"
+    assert len(crash) >= 3, f"too few crash accents: {len(crash)}"
 
 
 def test_fill_events_deterministic():
@@ -275,35 +275,35 @@ def test_crash_accent_every_4_bars():
 
 
 def test_ring_out_all_tracks_hold_single_note():
-    # Der eine Test pro Spur: im Ausklang existiert kein Event, das NACH der
-    # "Eins" des ersten Ausklang-Takts beginnt – jede Spur spielt nur den
-    # gehaltenen Ton (Gitarre Powerchord, Bass Grundton, Keys Tonika-Akkord)
-    # auf genau dieser "Eins".
+    # The one test per track: in the ring-out there is no event that starts AFTER
+    # the "one" of the first ring-out bar – every track plays only the
+    # held note (guitar power chord, bass root, keys tonic chord)
+    # on exactly that "one".
     genre = load_genre("metal_mid")
     track = build_track(genre, "phrygian_dominant", "A", 42, "grooves", bpm=140)
     ring = track["ring_out"]
     assert ring is not None and ring["bars"] > 0
     start = ring["start_ticks"]
     dur = ring["bars"] * 4 * 480
-    # Pro Spur: GENAU so viele Events wie Stimmen, alle auf der "Eins",
-    # und kein Doppelanschlag (letzter Schlag vor der Eins ist leer).
+    # Per track: EXACTLY as many events as voices, all on the "one",
+    # and no double hit (the last beat before the one is empty).
     for name, expected in (("gtr_l", 2), ("gtr_r", 2), ("bass", 1), ("keys", 3)):
         in_ring = [ev for ev in track[name] if ev.start >= start]
         assert len(in_ring) == expected, \
-            f"{name}: {len(in_ring)} statt {expected} Events im Ausklang"
+            f"{name}: {len(in_ring)} instead of {expected} events in the ring-out"
         assert all(ev.start == start for ev in in_ring), \
-            f"{name}: Event beginnt nach der Eins ({[ev.start for ev in in_ring]})"
+            f"{name}: event starts after the one ({[ev.start for ev in in_ring]})"
         assert all(ev.duration == dur for ev in in_ring), \
-            f"{name}: Ton nicht ueber die volle Ausklang-Laenge gehalten"
-        # kein Doppelanschlag: der Schlag direkt vor der "Eins" ist leer
+            f"{name}: note not held for the full ring-out length"
+        # no double hit: the beat right before the "one" is empty
         lead_in = [ev for ev in track[name] if start - 480 <= ev.start < start]
         assert lead_in == [], \
-            f"{name}: Event im Schlag vor der Eins -> Doppelanschlag ({[ev.start for ev in lead_in]})"
+            f"{name}: event in the beat before the one -> double hit ({[ev.start for ev in lead_in]})"
 
 
 def test_fill_before_ring_out_has_tom():
-    # Der letzte Takt vor dem Ring-Out bekommt einen Fill (Uebergang in den
-    # Schluss, wie bei jedem Abschnittswechsel). Test: Tom im letzten Takt.
+    # The last bar before the ring-out gets a fill (transition into the
+    # ending, as with every section change). Test: tom in the last bar.
     from src.midi_out import _build_groove_events
     genre = load_genre("metal_mid")
     track = build_track(genre, "phrygian_dominant", "A", 42, "grooves", bpm=140)
@@ -314,12 +314,12 @@ def test_fill_before_ring_out_has_tom():
     start = track["ring_out"]["start_ticks"]
     toms = [t for t, m in events if m.type == 'note_on' and m.velocity > 0
             and m.note in (41, 45, 48) and start - bar <= t < start]
-    assert toms, "Kein Tom im letzten Takt vor dem Ring-Out (Fill fehlt)"
+    assert toms, "No tom in the last bar before the ring-out (fill missing)"
 
 
 def test_no_double_crash_anywhere():
-    # An keiner Position existieren zwei note-49-Events zur selben Zeit
-    # (crash_accent_event darf nicht mit einem Groove-Crash kollidieren).
+    # At no position do two note-49 events exist at the same time
+    # (crash_accent_event must not collide with a groove crash).
     from src.midi_out import _build_groove_events
     from collections import Counter
     genre = load_genre("metal_mid")
@@ -330,17 +330,17 @@ def test_no_double_crash_anywhere():
     on_times = [t for t, m in events
                 if m.type == 'note_on' and m.velocity > 0 and m.note == 49]
     dup = {t for t, c in Counter(on_times).items() if c > 1}
-    assert not dup, f"Doppel-Crash bei {sorted(dup)}"
+    assert not dup, f"double crash at {sorted(dup)}"
 
 
 def test_outro_taper_reduces_guitar_events():
-    # Die Taper-Takte muessen weniger Gitarren-Events haben als der Durchschnitt
-    # der vorhergehenden Takte, UND die Kurve muss monoton fallen.
+    # The taper bars must have fewer guitar events than the average
+    # of the preceding bars, AND the curve must decrease monotonically.
     genre = load_genre("metal_mid")
     track = build_track(genre, "phrygian_dominant", "A", 42, "grooves", bpm=140)
     tpb = 480
-    taper_bars = track["taper"]["bars"]  # effektiv (zeitbasiert gekuerzt)
-    assert taper_bars > 0, "outro_taper_bars muss gesetzt sein"
+    taper_bars = track["taper"]["bars"]  # effective (shortened by time)
+    assert taper_bars > 0, "outro_taper_bars must be set"
     ring_bars = track["ring_out"]["bars"]
     total = track["total_bars"]
     taper_start = total - ring_bars - taper_bars
@@ -353,16 +353,16 @@ def test_outro_taper_reduces_guitar_events():
     prev_avg = sum(prec_counts) / len(prec_counts) if prec_counts else 1.0
     taper_avg = sum(taper_counts) / len(taper_counts) if taper_counts else 0.0
     assert taper_avg < prev_avg, (
-        f"Taper {taper_avg} nicht duenner als Vorher {prev_avg}")
-    # Monoton nicht-steigend (faellt, steigt nie) + mindestens ein echter Abstieg
+        f"taper {taper_avg} not thinner than before {prev_avg}")
+    # Monotonically non-increasing (falls, never rises) + at least one real decrease
     for x, y in zip(taper_counts, taper_counts[1:]):
-        assert y <= x, f"Taper steigt an: {taper_counts}"
+        assert y <= x, f"taper rises: {taper_counts}"
     assert any(y < x for x, y in zip(taper_counts, taper_counts[1:])), \
-        f"Taper faellt nie: {taper_counts}"
+        f"taper never falls: {taper_counts}"
 
 
 def test_schluss_time_caps():
-    # Zeit-Obergrenzen: effektive Taper-Dauer < 12 s, Ring-Out < 6 s (aus BPM).
+    # Time limits: effective taper duration < 12 s, ring-out < 6 s (from BPM).
     import yaml
     import os
     cfg = os.path.join(os.path.dirname(os.path.dirname(__file__)),
@@ -394,14 +394,14 @@ def test_ring_out_drums_only_crash():
     after = [(t, m) for t, m in events
              if m.type == 'note_on' and m.velocity > 0 and t >= start]
     assert len(after) == 1 and after[0][1].note == 49, \
-        f"Drums: genau ein Crash auf der Eins, bekam {[(t, m.note) for t, m in after]}"
+        f"drums: exactly one crash on the one, got {[(t, m.note) for t, m in after]}"
 
 
 def test_derive_seed_deterministic_and_distinct():
     from src.arrange import derive_seed
-    # deterministisch
+    # deterministic
     assert derive_seed(42, "section", 0) == derive_seed(42, "section", 0)
-    # unterschiedliche Labels -> unterschiedliche Seeds
+    # different labels -> different seeds
     assert derive_seed(42, "section", 0) != derive_seed(42, "section", 1)
     assert derive_seed(42, "a") != derive_seed(42, "b")
     assert derive_seed(42, "a") != derive_seed(43, "a")
@@ -409,8 +409,8 @@ def test_derive_seed_deterministic_and_distinct():
 
 def test_derive_seed_section_backward_compatible():
     from src.arrange import derive_seed
-    # Section-Untersamen bleiben exakt der alte Algorithmus – friert die
-    # Reproduzierbarkeit bereits gerenderter Tracks ein.
+    # Section sub-seeds stay exactly the old algorithm – this freezes the
+    # reproducibility of tracks already rendered.
     for seed in (42, 7, 99, 12345):
         for i in range(5):
             assert derive_seed(seed, "section", i) == seed * 1000 + i * 77
@@ -428,10 +428,10 @@ def test_groove_segments_concatenate():
             t += m.time
             if not m.is_meta:
                 max_t = max(max_t, t)
-    # 8 Takte = 8 * 4 * tpb (tpb kommt aus der Groove-Datei)
+    # 8 bars = 8 * 4 * tpb (tpb comes from the groove file)
     tpb = mid.ticks_per_beat
     assert max_t >= 8 * 4 * tpb - tpb // 2
-    # Kick im zweiten Segment (ab Takt 4) vorhanden
+    # Kick present in the second segment (from bar 4)
     kicks = []
     for tr in mid.tracks:
         t = 0
@@ -443,7 +443,7 @@ def test_groove_segments_concatenate():
 
 
 def test_groove_loop_ignores_note_off_past_bar_line():
-    # 1-Takt-Groove, dessen letztes Note-off 96 Ticks hinter dem Taktstrich liegt
+    # One-bar groove whose last note-off lies 96 ticks past the bar line
     from src.midi_out import _groove_segment_events
     tpb = 480
     mid = mido.MidiFile(ticks_per_beat=tpb)

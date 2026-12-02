@@ -1,16 +1,16 @@
 name: pop_rock
 bpm_range: [100, 130]
 
-# Quellen: wikipedia.org "I-V-vi-IV progression" (die "Pop-Progression")
+# Sources: wikipedia.org "I-V-vi-IV progression" (the "pop progression")
 
-# Stimmung: E Standard
-root_range: [40, 55]   # E2 bis G3
-note_range: [40, 62]   # E2 bis D4
+# Tuning: E standard
+root_range: [40, 55]   # E2 to G3
+note_range: [40, 62]   # E2 to D4
 bass_range: [28, 43]
 bass_follow: beat
 bass_velocity_scale: 0.85
 
-# Rhythmik: gerade Achtel, eingängig
+# Rhythm: straight eighths, catchy
 cells_on_kick:
   downpm: 60
   sustain: 25
@@ -26,10 +26,10 @@ cells_on_snare:
 
 note_len_ratio: 0.85
 
-# Harmonie: I - V - vi - IV (Dur)
+# Harmony: I - V - vi - IV (major)
 progression: [0, 4, 5, 3]
 chord_boost: 3.0
-pitch_accent_coupling: 0.3   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.3   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 108, up: 82}

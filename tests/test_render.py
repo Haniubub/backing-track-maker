@@ -27,10 +27,10 @@ def test_rewrite_template_consistent_file_refs():
     assert 'NAME gtr_l.mid' in out
     assert 'FILE "/build/current/gtr_l.mid" QN' in out
     assert 'ORIGINAL_FILENAME /build/current/gtr_l.mid' in out
-    # Drums-Item: NAME drums bleibt (kein .mid), Referenzen konsistent
+    # Drums item: NAME drums stays (no .mid), references consistent
     assert 'FILE "/build/current/drums.mid" QN' in out
     assert 'ORIGINAL_FILENAME /build/current/drums.mid' in out
-    # Keine alten Pfade mehr
+    # No old paths left
     assert "/old/path" not in out
 
 

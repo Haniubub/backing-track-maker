@@ -63,9 +63,9 @@ def _validate_mode(name, mode):
     if return_to_root <= 0:
         raise ValueError(f"Mode '{name}': 'return_to_root' must be greater than 0")
 
-    # cadence_degrees (optional): Skalenstufen, die als Kadenz-Anlauf zum
-    # Grundton führen (z.B. b2 in phrygisch, Leitton in harmonisch moll).
-    # Default: [1] – die zweite Stufe.
+    # cadence_degrees (optional): scale degrees that lead back to the root
+    # as a cadence approach (e.g. b2 in Phrygian, leading tone in harmonic minor).
+    # Default: [1] – the second degree.
     cadence_degrees = mode.get("cadence_degrees", [1])
     if not isinstance(cadence_degrees, list) or len(cadence_degrees) == 0:
         raise ValueError(f"Mode '{name}': 'cadence_degrees' must be a non-empty list")

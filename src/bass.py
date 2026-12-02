@@ -9,18 +9,18 @@ def derive_bass(gtr_events: List[NoteEvent],
                 follow: str = "exact",
                 velocity_scale: float = 0.9,
                 ticks_per_beat: int = 480) -> List[NoteEvent]:
-    """Leitet Bass-Events aus dem Gitarrenriff ab.
+    """Derives bass events from the guitar riff.
 
-    Der Bass verdoppelt die Grundtöne der Gitarre eine Oktave tiefer.
-    Quinten aus Powerchords werden verworfen.
+    The bass doubles the guitar's root notes an octave lower.
+    Fifths from power chords are discarded.
 
-    follow="exact": jeder Grundton-Anschlag der Gitarre
-    follow="beat":  nur der erste Anschlag je Schlag, Dauer bis zum
-                    nächsten Bass-Event oder Schlagende
+    follow="exact": every root stroke of the guitar
+    follow="beat":  only the first stroke per beat, lasting until the
+                    next bass event or the end of the beat
 
-    Reine Funktion, kein rng.
+    Pure function, no rng.
     """
-    # Gruppiere Events nach Startzeit
+    # Group events by start time
     groups = {}
     for ev in gtr_events:
         start = ev.start
@@ -28,13 +28,13 @@ def derive_bass(gtr_events: List[NoteEvent],
             groups[start] = []
         groups[start].append(ev)
 
-    # Für jede Gruppe den Grundton (tiefste Tonhöhe) bestimmen
+    # Determine the root (lowest pitch) for each group
     root_events = []  # (start, root_pitch, velocity, duration)
     for start in sorted(groups.keys()):
         evs = groups[start]
-        # tiefste Tonhöhe
+        # lowest pitch
         root_pitch = min(ev.pitch for ev in evs)
-        # zugehöriges Event (das mit dieser Tonhöhe)
+        # matching event (the one with this pitch)
         root_ev = next(ev for ev in evs if ev.pitch == root_pitch)
         root_events.append((start, root_pitch, root_ev.velocity, root_ev.duration))
 
@@ -53,7 +53,7 @@ def derive_bass(gtr_events: List[NoteEvent],
         return bass_events
 
     elif follow == "beat":
-        # Gruppiere nach Schlag (beat index)
+        # Group by beat (beat index)
         beat_groups = {}
         for start, root_pitch, velocity, duration in root_events:
             beat = start // ticks_per_beat
@@ -63,14 +63,14 @@ def derive_bass(gtr_events: List[NoteEvent],
 
         bass_events = []
         for beat in sorted(beat_groups.keys()):
-            # frühester Start innerhalb dieses Schlags
+            # earliest start within this beat
             entries = beat_groups[beat]
             entries.sort(key=lambda x: x[0])
             start, root_pitch, velocity, duration = entries[0]
             bass_pitch = clamp_to_range([root_pitch - 12], bass_low, bass_high)[0]
             bass_vel = int(velocity * velocity_scale)
             bass_vel = max(1, min(127, bass_vel))
-            # Dauer bis zum Ende des Schlags
+            # duration until the end of the beat
             beat_end = (beat + 1) * ticks_per_beat
             bass_duration = beat_end - start
             bass_events.append(NoteEvent(

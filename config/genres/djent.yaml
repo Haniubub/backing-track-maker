@@ -1,17 +1,17 @@
 name: djent
 bpm_range: [100, 160]
 
-# Quellen: lyricassistant.com "How to Write Djent Songs" (synkopierte,
+# Sources: lyricassistant.com "How to Write Djent Songs" (synkopierte,
 # Palm-Mute-lastige Riffs, polymeter-artig in 4/4, sehr tief gestimmt)
 
-# Stimmung: Drop C / Drop A (sehr tief)
-root_range: [36, 48]   # C2 bis C3
-note_range: [36, 55]   # C2 bis G3
+# Tuning: Drop C / Drop A (sehr tief)
+root_range: [36, 48]   # C2 to C3
+note_range: [36, 55]   # C2 to G3
 bass_range: [24, 40]
 bass_follow: exact
 bass_velocity_scale: 0.9
 
-# Rhythmik: stark synkopiert, Palm-Mute, Gallop-Akzente
+# Rhythm: heavily syncopated, palm mute, gallop accents
 cells_on_kick:
   downpm: 40
   gallop: 30
@@ -27,12 +27,12 @@ cells_on_snare:
   gallop: 30
   updown: 25
 
-note_len_ratio: 0.35        # sehr stakkato ("djent"-Anschlag)
+note_len_ratio: 0.35        # very staccato ("djent" stroke)
 
-# Harmonie: phrygisch + chromatische bII-Spannung (0-1-0-Muster)
+# Harmony: Phrygian + chromatic bII tension (0-1-0 pattern)
 progression: [0, 1, 0, 1]
 chord_boost: 3.0
-pitch_accent_coupling: 0.9   # 0=entkoppelt, 1=starr (modal gekoppelt)
+pitch_accent_coupling: 0.9   # 0=decoupled, 1=rigid (modally coupled)
 beat_velocity: [1.0, 0.9, 1.0, 0.9]
 
 velocity: {down: 122, up: 88}
@@ -57,8 +57,8 @@ arrangement:
   - {name: break,  bars: 8,  instruments: [drums, guitar],             groove: own_metal_16, progression: [0]}
   - {name: outro,  bars: 8,  instruments: [drums, bass, guitar],               groove: own_metal_8, progression: [0]}
 
-# Ausklang/Anlauf (Produktfehler-Fix): Ring-Out + Taper
-# ring_out_bars = gehaltener Schlussakkord; outro_taper_bars = Ausduennung (log)
+# Ending/run-up (product defect fix): ring-out + taper
+# ring_out_bars = held final chord; outro_taper_bars = thinning out (log)
 ring_out_bars: 3
 outro_taper_bars: 8
 

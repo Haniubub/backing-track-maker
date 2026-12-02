@@ -15,8 +15,8 @@ def test_same_seed_same_events():
 
 
 def test_guitar_mode_riff_neutral():
-    # guitar_mode: riff (oder fehlend) -> bitgleich zum heutigen Stand.
-    # Schritt 1 aendert kein Verhalten; der Neutral-Test sichert das ab.
+    # guitar_mode: riff (or missing) -> bit-identical to the current state.
+    # Step 1 changes no behaviour; the neutral test guarantees that.
     genre = _load_genre("metal_mid")
     a = generate_riff("phrygian_dominant", "A", 16, dict(genre), set(), "guitar", 42)
     genre["guitar_mode"] = "riff"
@@ -103,7 +103,7 @@ def test_characteristic_is_transient():
     assert max_run <= total // 3, f"Longest characteristic run {max_run} exceeds one third of total {total}"
 
 def test_no_tritone_leaps_in_weights():
-    # Für jede Skala: kein Übergang zwischen Tönen mit 6 Halbtönen Abstand darf Gewicht haben
+    # For every scale: no transition between notes 6 semitones apart may have weight
     root = note_name_to_midi("A")
     for mode_name, intervals in MODES.items():
         states = [root + i for i in intervals]
@@ -120,9 +120,9 @@ def test_riff_has_no_tritone_leaps():
     genre = _load_genre("metal_mid")
     genre["powerchord_prob"] = 0.0
     genre["root_on_downbeat"] = False
-    genre["vocabulary_size"] = 7  # alle Skalenstufen, damit Sprünge möglich wären
+    genre["vocabulary_size"] = 7  # all scale degrees, so that leaps would be possible
     events = generate_riff("phrygian_dominant", "A", 16, genre, set(), "guitar", 42)
-    # Grundton pro Startzeit = Melodiestimme (Powerchords sind aus)
+    # Root per start time = melody voice (power chords are off)
     groups = {}
     for ev in events:
         groups[ev.start] = ev.pitch
@@ -137,16 +137,16 @@ def test_cadence_ends_phrase_on_lead_or_root():
     events = generate_riff("phrygian_dominant", "A", 16, genre, set(), "guitar", 42)
     root = note_name_to_midi("A")
     scale = MODES["phrygian_dominant"]
-    cadence_lead = root + scale[1]  # b2 für phrygian_dominant
-    # Events werden über root_range gefaltet – Erwartung entsprechend clampsen
+    cadence_lead = root + scale[1]  # b2 for phrygian_dominant
+    # Events are folded via root_range – clamp the expectation accordingly
     low, high = genre["root_range"]
     expected = {clamp_to_range([cadence_lead], low, high)[0],
                 clamp_to_range([root], low, high)[0]}
     jitter = genre["timing_jitter_ticks"]
-    # Kadenz-Beat: letzter Schlag jeder 2-Takt-Phrase (Takt 2,4,...,16, Schlag 3)
+    # Cadence beat: last beat of every 2-bar phrase (bars 2,4,...,16, beat 3)
     for phrase_end_bar in range(1, 16, 2):
         beat_start = phrase_end_bar * 4 * 480 + 3 * 480
-        # nur der Kadenz-Beat selbst (nicht der Folge-Beat der nächsten Phrase)
+        # only the cadence beat itself (not the following beat of the next phrase)
         tones = {ev.pitch for ev in events
                  if beat_start - jitter <= ev.start < beat_start + 480}
         assert len(tones) == 1, f"Cadence beat {phrase_end_bar} has tones {tones}"
@@ -164,7 +164,7 @@ def test_riff_prefers_chord_tones():
     events = generate_riff("phrygian_dominant", "A", 16, genre, set(), "guitar", 42)
     root = note_name_to_midi("A")
     scale = MODES["phrygian_dominant"]
-    # Grundton pro Schlag bestimmen
+    # Determine the root per beat
     beat_tones = {}
     for ev in events:
         beat = ev.start // 480
@@ -184,8 +184,8 @@ def test_riff_prefers_chord_tones():
 
 
 def test_coupling_zero_is_neutral():
-    # pitch_accent_coupling=0.0 muss bitgleiche Events liefern wie das
-    # fehlende Feld (Default 0.0 = entkoppelt). Fängt stille Regressionen.
+    # pitch_accent_coupling=0.0 must produce bit-identical events to the
+    # missing field (default 0.0 = decoupled). Catches silent regressions.
     genre = _load_genre("metal_mid")
     with_c = dict(genre)
     with_c["pitch_accent_coupling"] = 0.0
@@ -197,8 +197,8 @@ def test_coupling_zero_is_neutral():
 
 
 def test_contour_bias_zero_is_neutral():
-    # contour_bias=0.0 muss bitgleiche Events liefern wie das fehlende Feld
-    # (Default 0.0 = kein Kontur-Effekt). Fängt stille Regressionen.
+    # contour_bias=0.0 must produce bit-identical events to the missing field
+    # (default 0.0 = no contour effect). Catches silent regressions.
     genre = _load_genre("metal_mid")
     with_b = dict(genre)
     with_b["contour_bias"] = 0.0
@@ -233,7 +233,7 @@ def test_beat_velocity_accents_downbeats():
 def test_snare_backbeat_has_guitar():
     genre = _load_genre("metal_mid")
     genre["cells_on_snare"] = {"downpm": 100}
-    snares = {1, 3, 5, 7, 9, 11, 13, 15}  # Schlag 2 und 4, 8 Takte
+    snares = {1, 3, 5, 7, 9, 11, 13, 15}  # beats 2 and 4, 8 bars
     events = generate_riff("phrygian_dominant", "A", 8, genre, set(), "guitar", 42, snare_beats=snares)
     jitter = genre["timing_jitter_ticks"]
     for beat in snares:
@@ -242,11 +242,11 @@ def test_snare_backbeat_has_guitar():
 
 
 def test_note_length_neutral():
-    # Phase-1-Mechanik neutral: Ohne Haltenoten in den Gewichten ist die
-    # Anschlaglaenge durch note_len_ratio (<= 1.0) gedeckelt - kein Event
-    # laenger als ein Schlag. Eine Zelle mit expliziter Laenge (hold2/hold4)
-    # wird nur gewaehlt, wenn ein Genre sie gewichtet; solange das kein Genre
-    # tut, bleibt der Sound bitgleich (Neutralitaets-Test).
+    # Phase 1 mechanics neutral: without held notes in the weights the
+    # stroke length is capped by note_len_ratio (<= 1.0) - no event
+    # longer than one beat. A cell with an explicit length (hold2/hold4)
+    # is only chosen when a genre weights it; as long as no genre
+    # does, the sound stays bit-identical (neutrality test).
     import yaml
     cfg = os.path.join(os.path.dirname(os.path.dirname(__file__)),
                        "config", "test_cases.yaml")
@@ -258,11 +258,11 @@ def test_note_length_neutral():
                    | genre.get("cells_off_kick", {})
                    | genre.get("cells_on_snare", {}))
         if any(k.startswith("hold") for k in weights):
-            continue  # Genre nutzt lange Laengen -> nicht im Neutral-Test
+            continue  # the genre uses long lengths -> not part of the neutral test
         events = generate_riff(c.get("mode", "phrygian_dominant"), c["root"],
                                8, genre, set(), "guitar", c.get("seed", 42))
         over = [e for e in events if e.duration > 480]
-        assert not over, f"{c['genre']}: {len(over)} Events laenger als ein Schlag"
+        assert not over, f"{c['genre']}: {len(over)} events longer than one beat"
 
 
 def _load_genre(name):
@@ -271,7 +271,7 @@ def _load_genre(name):
 
 
 def test_snap_quality_bars_arithmetic():
-    # Regression Snap-Arithmetik: Gleichstand-abwaerts, naechster Akkordton.
+    # Regression snap arithmetic: ties go down, nearest chord tone.
     from src.riff import _snap_quality_bars
     from src.theory import MODES, note_name_to_midi
     from src.model import NoteEvent
@@ -281,22 +281,22 @@ def test_snap_quality_bars_arithmetic():
     tpb = 480
     prog = [0, 0, 0, 0, 3, 3, 0, 0, 4, 0]
 
-    # E7-Takt (degree 4 = Takt 8): G (pc 7) -> G# (8), A (pc 9) -> G# (8)
+    # E7 bar (degree 4 = bar 8): G (pc 7) -> G# (8), A (pc 9) -> G# (8)
     evs = _snap_quality_bars(
         [NoteEvent(start=8*4*tpb, duration=100, pitch=55, velocity=100),
          NoteEvent(start=8*4*tpb, duration=100, pitch=57, velocity=100)],
         prog, scale, root, quals, tpb)
     assert sorted(e.pitch % 12 for e in evs) == [8, 8]
 
-    # D7-Takt (degree 3 = Takt 4): C# (pc 1) -> C (0, Gleichstand abwaerts);
-    # E (pc 4) -> D (2, Gleichstand abwaerts statt 6 aufwaerts)
+    # D7 bar (degree 3 = bar 4): C# (pc 1) -> C (0, tie goes down);
+    # E (pc 4) -> D (2, tie goes down instead of 6 up)
     evs2 = _snap_quality_bars(
         [NoteEvent(start=4*4*tpb, duration=100, pitch=49, velocity=100),   # pc 1
          NoteEvent(start=4*4*tpb, duration=100, pitch=52, velocity=100)],  # pc 4
         prog, scale, root, quals, tpb)
     assert sorted(e.pitch % 12 for e in evs2) == [0, 2]
 
-    # Nicht-Qualitaets-Takt (degree 0 = Takt 0) bleibt unveraendert
+    # Non-quality bar (degree 0 = bar 0) stays unchanged
     keep = _snap_quality_bars(
         [NoteEvent(start=0, duration=100, pitch=69, velocity=100)],
         prog, scale, root, quals, tpb)
